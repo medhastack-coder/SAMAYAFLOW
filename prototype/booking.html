@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Wellness Studio — Book an appointment</title>
+  <meta name="description" content="Book massage, physiotherapy, yoga and skincare appointments with Aura Wellness Studio." />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tw-config.js"></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="font-sans min-h-screen bg-muted/40">
+  <header class="border-b bg-background">
+    <div class="container flex h-14 items-center gap-3">
+      <span class="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="flower-2" class="h-4 w-4"></i></span>
+      <span class="font-semibold">Aura Wellness Studio</span>
+      <div class="ml-auto flex items-center gap-1">
+        <select id="lang" class="select !h-8 !w-auto text-xs" aria-label="Language"><option>English</option><option>Español</option><option>हिन्दी</option><option>Français</option></select>
+        <button class="btn btn-ghost btn-icon btn-sm" data-theme-toggle aria-label="Toggle theme"><i data-lucide="sun" class="dark:hidden"></i><i data-lucide="moon" class="hidden dark:block"></i></button>
+        <a href="portal.html" class="btn btn-ghost btn-sm"><i data-lucide="user"></i><span class="hidden sm:inline">My bookings</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container py-8">
+    <!-- Business intro -->
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="flex-1">
+        <div class="flex items-center gap-2"><h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Aura Wellness Studio</h1><i data-lucide="badge-check" class="h-5 w-5 text-info"></i></div>
+        <p class="mt-1 text-sm text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+          <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i>221 Harbor St, San Francisco</span>
+          <span class="flex items-center gap-1.5"><i data-lucide="star" class="h-3.5 w-3.5 fill-current text-warning"></i>4.9 (1,284 reviews)</span>
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-success"></span>Open until 8 PM</span>
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <a href="#" class="btn btn-outline btn-icon" aria-label="Instagram"><i data-lucide="instagram"></i></a>
+        <a href="#" class="btn btn-outline btn-icon" aria-label="WhatsApp"><i data-lucide="message-circle"></i></a>
+        <button class="btn btn-outline" onclick="navigator.clipboard?.writeText(location.href);UI.toast('Booking link copied','info')"><i data-lucide="share-2"></i>Share</button>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+      <!-- Wizard -->
+      <section class="lg:col-span-2">
+        <div class="card">
+          <div class="p-4 sm:p-6 border-b"><div class="flex items-center gap-2" id="stepper"></div></div>
+          <div class="p-4 sm:p-6 min-h-[460px]" id="wizard">
+            <!-- 1 Service -->
+            <div data-step="0" class="fade-in">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-lg font-semibold">Select a service</h2><p class="text-sm text-muted-foreground">Choose what you'd like to book.</p></div>
+                <div class="tabs-list" id="service-filter">
+                  <button data-f="all" class="tabs-trigger" data-state="active">All</button>
+                  <button data-f="in-person" class="tabs-trigger">In-person</button>
+                  <button data-f="online" class="tabs-trigger">Online</button>
+                  <button data-f="group" class="tabs-trigger">Group</button>
+                </div>
+              </div>
+              <div class="mt-6 grid gap-3 sm:grid-cols-2" id="service-list"></div>
+            </div>
+
+            <!-- 2 Provider -->
+            <div data-step="1" class="hidden fade-in">
+              <h2 class="text-lg font-semibold">Select a provider</h2>
+              <p class="text-sm text-muted-foreground">Pick someone you know, or choose "Any available" to get the first free provider.</p>
+              <div class="mt-6 grid gap-3 sm:grid-cols-2" id="provider-list"></div>
+            </div>
+
+            <!-- 3 Date & time -->
+            <div data-step="2" class="hidden fade-in">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-lg font-semibold">Select a date & time</h2><p class="text-sm text-muted-foreground" id="dt-sub"></p></div>
+                <div class="flex items-center gap-2">
+                  <select id="tz" class="select !h-8 !w-auto max-w-[180px] text-xs" aria-label="Time zone"></select>
+                  <div class="tabs-list !h-8" id="clock-fmt"><button data-h="12" class="tabs-trigger !text-xs" data-state="active">12h</button><button data-h="24" class="tabs-trigger !text-xs">24h</button></div>
+                </div>
+              </div>
+              <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,300px)_1fr]">
+                <div class="rounded-lg border p-3">
+                  <div class="flex items-center justify-between mb-3">
+                    <button id="cal-prev" class="btn btn-outline btn-icon btn-sm !h-7 !w-7" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
+                    <p id="cal-title" class="text-sm font-medium"></p>
+                    <button id="cal-next" class="btn btn-outline btn-icon btn-sm !h-7 !w-7" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground mb-1"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+                  <div class="grid grid-cols-7 gap-1" id="cal-grid"></div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium" id="slot-date">Pick a date</p>
+                  <div id="slot-groups" class="mt-3 space-y-4 max-h-[340px] overflow-y-auto pr-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Details -->
+            <div data-step="3" class="hidden fade-in">
+              <h2 class="text-lg font-semibold">Your details</h2>
+              <p class="text-sm text-muted-foreground">We'll use these for your confirmation and reminders.</p>
+              <form id="details-form" class="mt-6 grid gap-4 sm:grid-cols-2" novalidate>
+                <div class="grid gap-2"><label class="label">Full name <span class="text-destructive">*</span></label><input name="name" required class="input" placeholder="Jordan Lee" /></div>
+                <div class="grid gap-2"><label class="label">Email <span class="text-destructive">*</span></label><input name="email" type="email" required class="input" placeholder="jordan@email.com" /></div>
+                <div class="grid gap-2"><label class="label">Phone <span class="text-destructive">*</span></label><input name="phone" type="tel" required pattern="[0-9+\-\s()]{7,}" class="input" placeholder="+1 415 555 0134" /></div>
+                <div class="grid gap-2"><label class="label">First visit?</label><select class="select"><option>Yes, first visit</option><option>No, returning client</option></select></div>
+                <div class="grid gap-2 sm:col-span-2"><label class="label">Focus areas</label>
+                  <div class="flex flex-wrap gap-4 text-sm">
+                    <label class="flex items-center gap-2"><input type="checkbox" class="checkbox" />Neck & shoulders</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="checkbox" />Lower back</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="checkbox" />Legs</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="checkbox" />Stress relief</label>
+                  </div>
+                </div>
+                <div class="grid gap-2 sm:col-span-2"><label class="label">Notes</label><textarea rows="3" class="textarea" placeholder="Injuries, preferences, accessibility needs…"></textarea></div>
+                <div class="grid gap-2 sm:col-span-2">
+                  <label class="label">Add guests <span class="text-muted-foreground font-normal">(optional, up to 3)</span></label>
+                  <div class="flex gap-2"><input id="guest-input" type="email" class="input" placeholder="guest@email.com" /><button type="button" id="add-guest" class="btn btn-outline shrink-0"><i data-lucide="plus"></i>Add</button></div>
+                  <div id="guest-list" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="grid gap-2 sm:col-span-2">
+                  <label class="label">Attachment <span class="text-muted-foreground font-normal">(PDF/JPG/PNG, max 5 MB)</span></label>
+                  <label class="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed py-6 cursor-pointer hover:bg-accent/50 transition-colors">
+                    <i data-lucide="upload" class="h-5 w-5 text-muted-foreground"></i><span class="text-sm text-muted-foreground" id="file-label">Click to upload a file</span>
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" id="file-input" />
+                  </label>
+                </div>
+                <label class="sm:col-span-2 flex items-start gap-2.5 text-sm"><input name="consent" type="checkbox" required class="checkbox mt-0.5" /><span>I agree to the cancellation policy and to receiving appointment reminders by email or SMS. <span class="text-destructive">*</span></span></label>
+                <label class="sm:col-span-2 flex items-start gap-2.5 text-sm"><input type="checkbox" class="checkbox mt-0.5" checked />Send me WhatsApp reminders</label>
+              </form>
+            </div>
+
+            <!-- 5 Payment -->
+            <div data-step="4" class="hidden fade-in">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-lg font-semibold">Payment</h2><p class="text-sm text-muted-foreground">Choose how much to pay now.</p></div>
+                <span class="badge badge-outline gap-1.5"><i data-lucide="timer" class="h-3.5 w-3.5"></i>Slot held for <b id="hold-timer" class="font-mono">10:00</b></span>
+              </div>
+              <div class="mt-6 grid gap-3 sm:grid-cols-2" id="pay-options">
+                <button class="option selected p-4 text-left" data-pay="full"><p class="font-medium">Pay in full</p><p class="text-sm text-muted-foreground">Pay the whole amount now</p><p class="mt-2 text-lg font-semibold" id="pay-full"></p></button>
+                <button class="option p-4 text-left" data-pay="deposit"><p class="font-medium">30% deposit</p><p class="text-sm text-muted-foreground">Pay the rest at the studio</p><p class="mt-2 text-lg font-semibold" id="pay-deposit"></p></button>
+              </div>
+              <p class="label mt-6 mb-2">Payment method</p>
+              <div class="grid grid-cols-3 gap-3" id="gateways">
+                <button class="option selected py-2.5 text-sm font-medium" data-g="Stripe">Stripe</button>
+                <button class="option py-2.5 text-sm font-medium" data-g="Razorpay">Razorpay</button>
+                <button class="option py-2.5 text-sm font-medium" data-g="PayPal">PayPal</button>
+              </div>
+              <div class="mt-4 rounded-lg border p-4 space-y-3 bg-muted/30">
+                <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><i data-lucide="lock" class="h-3.5 w-3.5"></i>Secure checkout hosted by <b class="text-foreground" id="gateway-name">Stripe</b></p>
+                <input class="input bg-background" placeholder="Card number" />
+                <div class="grid grid-cols-2 gap-3"><input class="input bg-background" placeholder="MM / YY" /><input class="input bg-background" placeholder="CVC" /></div>
+                <p class="text-xs text-muted-foreground">Card details go straight to the payment provider. Slotra never stores them.</p>
+              </div>
+              <div class="mt-4 flex gap-2"><input class="input" placeholder="Coupon or package code" id="coupon" /><button class="btn btn-outline shrink-0" id="apply-coupon">Apply</button></div>
+            </div>
+
+            <!-- 6 Done -->
+            <div data-step="5" class="hidden fade-in text-center py-8">
+              <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success/10 text-success"><i data-lucide="check" class="h-7 w-7"></i></span>
+              <h2 class="mt-5 text-2xl font-bold tracking-tight">You're booked!</h2>
+              <p class="mt-2 text-sm text-muted-foreground">A confirmation has been sent to <b class="text-foreground" id="conf-email"></b></p>
+              <div class="mt-6 mx-auto max-w-md rounded-lg border text-left divide-y text-sm" id="conf-card"></div>
+              <div class="mt-6 flex flex-wrap justify-center gap-2">
+                <button class="btn btn-outline" onclick="UI.toast('Added to Google Calendar','info')"><i data-lucide="calendar-plus"></i>Google Calendar</button>
+                <button class="btn btn-outline" onclick="UI.toast('Downloaded .ics file','info')"><i data-lucide="download"></i>Outlook / Apple</button>
+                <a href="portal.html" class="btn">Manage booking</a>
+              </div>
+              <p class="mt-6 text-xs text-muted-foreground">Booking reference <span id="conf-ref" class="font-mono text-foreground"></span> · Free cancellation up to 24 hours before</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-4 border-t p-4 sm:px-6" id="wizard-footer">
+            <button id="back-btn" class="btn btn-outline invisible"><i data-lucide="arrow-left"></i>Back</button>
+            <button id="next-btn" class="btn" disabled>Continue <i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar -->
+      <aside class="space-y-6">
+        <div class="card lg:sticky lg:top-6">
+          <div class="card-header pb-4"><p class="card-title">Booking summary</p></div>
+          <div class="card-content" id="summary"></div>
+        </div>
+        <div class="card">
+          <div class="card-header pb-3"><p class="card-title">About</p></div>
+          <div class="card-content space-y-4 text-sm">
+            <p class="text-muted-foreground leading-relaxed">A calm studio for restorative massage, physiotherapy, yoga and skincare, run by certified practitioners since 2016.</p>
+            <div class="separator"></div>
+            <div class="space-y-2 text-muted-foreground">
+              <p class="flex items-center gap-2"><i data-lucide="clock" class="h-4 w-4"></i>Mon–Fri 9:00–20:00 · Sat 10:00–16:00</p>
+              <p class="flex items-center gap-2"><i data-lucide="phone" class="h-4 w-4"></i>+1 (415) 555-0199</p>
+              <p class="flex items-center gap-2"><i data-lucide="globe" class="h-4 w-4"></i>aurawellness.com</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header pb-3"><p class="card-title">Reviews</p></div>
+          <div class="card-content min-h-[110px]" id="reviews"></div>
+        </div>
+      </aside>
+    </div>
+    <p class="mt-10 text-center text-xs text-muted-foreground">Powered by <a href="index.html" class="underline underline-offset-4">Slotra</a></p>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/booking.js"></script>
+</body>
+</html>

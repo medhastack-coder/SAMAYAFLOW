@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slotra — Appointment booking & scheduling</title>
+  <meta name="description" content="Publish services, accept bookings, manage staff availability, take payments and automate reminders from one scheduling platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tw-config.js"></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="font-sans min-h-screen">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <div class="container flex h-14 items-center gap-6">
+      <a href="index.html" class="flex items-center gap-2 font-semibold">
+        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="calendar-clock" class="h-4 w-4"></i></span>Slotra
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+        <a href="#features" class="hover:text-foreground transition-colors">Features</a>
+        <a href="#how" class="hover:text-foreground transition-colors">How it works</a>
+        <a href="#industries" class="hover:text-foreground transition-colors">Industries</a>
+        <a href="#pricing" class="hover:text-foreground transition-colors">Pricing</a>
+        <a href="#faq" class="hover:text-foreground transition-colors">FAQ</a>
+      </nav>
+      <div class="ml-auto flex items-center gap-1">
+        <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme"><i data-lucide="sun" class="dark:hidden"></i><i data-lucide="moon" class="hidden dark:block"></i></button>
+        <a href="auth.html" class="btn btn-ghost hidden sm:inline-flex">Log in</a>
+        <a href="auth.html#register" class="btn btn-sm hidden sm:inline-flex">Get started</a>
+        <button class="btn btn-ghost btn-icon md:hidden" data-toggle="#mobile-nav" aria-label="Menu"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+    <div id="mobile-nav" class="hidden md:hidden border-t">
+      <div class="container py-3 grid gap-1 text-sm">
+        <a href="#features" class="px-2 py-2 rounded-md hover:bg-accent">Features</a>
+        <a href="#how" class="px-2 py-2 rounded-md hover:bg-accent">How it works</a>
+        <a href="#pricing" class="px-2 py-2 rounded-md hover:bg-accent">Pricing</a>
+        <div class="grid grid-cols-2 gap-2 pt-2"><a href="auth.html" class="btn btn-outline">Log in</a><a href="auth.html#register" class="btn">Get started</a></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-dots pointer-events-none"></div>
+      <div class="container relative flex flex-col items-center text-center pt-20 pb-16 md:pt-28">
+        <a href="#features" class="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-sm shadow-sm hover:bg-accent transition-colors reveal">
+          <span class="badge !rounded-full !px-2 !py-0 text-[11px]">New</span>Workflow automation & round-robin teams<i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+        </a>
+        <h1 class="mt-6 max-w-4xl text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl reveal">Scheduling that runs itself.</h1>
+        <p class="mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl reveal">Publish your services, share a booking page and let customers pick a time that works. Slotra handles staff availability, payments, reminders and double-booking protection.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3 reveal">
+          <a href="auth.html#register" class="btn btn-lg">Start for free <i data-lucide="arrow-right"></i></a>
+          <a href="booking.html" class="btn btn-outline btn-lg">See a booking page</a>
+        </div>
+        <p class="mt-4 text-sm text-muted-foreground reveal">Free plan · No credit card required</p>
+
+        <!-- Product preview -->
+        <div class="mt-16 w-full max-w-5xl reveal">
+          <div class="card overflow-hidden text-left shadow-xl">
+            <div class="flex items-center gap-2 border-b px-4 h-10 bg-muted/40">
+              <span class="h-2.5 w-2.5 rounded-full bg-foreground/15"></span><span class="h-2.5 w-2.5 rounded-full bg-foreground/15"></span><span class="h-2.5 w-2.5 rounded-full bg-foreground/15"></span>
+              <span class="ml-3 text-xs text-muted-foreground font-mono">app.slotra.com/dashboard</span>
+            </div>
+            <div class="grid md:grid-cols-[180px_1fr]">
+              <aside class="hidden md:block border-r bg-sidebar p-3 space-y-1 text-sm">
+                <div class="sidebar-btn active"><i data-lucide="layout-dashboard"></i>Dashboard</div>
+                <div class="sidebar-btn"><i data-lucide="calendar-days"></i>Calendar</div>
+                <div class="sidebar-btn"><i data-lucide="calendar-check"></i>Bookings</div>
+                <div class="sidebar-btn"><i data-lucide="layers"></i>Services</div>
+                <div class="sidebar-btn"><i data-lucide="users"></i>Team</div>
+                <div class="sidebar-btn"><i data-lucide="bar-chart-3"></i>Analytics</div>
+              </aside>
+              <div class="p-4 sm:p-6 space-y-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="card p-4"><p class="text-xs text-muted-foreground">Bookings</p><p class="text-2xl font-bold mt-1">1,284</p><p class="text-xs text-success mt-1">+12.4% from last month</p></div>
+                  <div class="card p-4"><p class="text-xs text-muted-foreground">Revenue</p><p class="text-2xl font-bold mt-1">$48,920</p><p class="text-xs text-success mt-1">+8.1% from last month</p></div>
+                  <div class="card p-4"><p class="text-xs text-muted-foreground">New customers</p><p class="text-2xl font-bold mt-1">+238</p><p class="text-xs text-success mt-1">+21% from last month</p></div>
+                  <div class="card p-4"><p class="text-xs text-muted-foreground">No-show rate</p><p class="text-2xl font-bold mt-1">3.2%</p><p class="text-xs text-success mt-1">-1.4% from last month</p></div>
+                </div>
+                <div class="grid lg:grid-cols-5 gap-3">
+                  <div class="card p-4 lg:col-span-3"><p class="text-sm font-medium">Overview</p><div class="mt-4 flex items-end gap-2 h-36" id="hero-bars"></div></div>
+                  <div class="card p-4 lg:col-span-2"><p class="text-sm font-medium">Today</p><p class="text-xs text-muted-foreground">6 appointments</p>
+                    <div class="mt-3 space-y-3 text-sm">
+                      <div class="flex items-center gap-3"><span class="avatar h-8 w-8 text-xs">EW</span><div class="flex-1 min-w-0"><p class="font-medium truncate">Emma Wilson</p><p class="text-xs text-muted-foreground">Deep tissue · 09:00</p></div><span class="status status-confirmed">Paid</span></div>
+                      <div class="flex items-center gap-3"><span class="avatar h-8 w-8 text-xs">JL</span><div class="flex-1 min-w-0"><p class="font-medium truncate">Jordan Lee</p><p class="text-xs text-muted-foreground">Consultation · 11:00</p></div><span class="status status-pending">Pending</span></div>
+                      <div class="flex items-center gap-3"><span class="avatar h-8 w-8 text-xs">AP</span><div class="flex-1 min-w-0"><p class="font-medium truncate">Arjun Patel</p><p class="text-xs text-muted-foreground">Yoga (8/12) · 17:30</p></div><span class="status status-completed">Group</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Integrations -->
+    <section class="border-y bg-muted/30">
+      <div class="container py-10">
+        <p class="text-center text-sm text-muted-foreground">Works with the tools you already use</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-x-10 gap-y-4 text-sm font-medium text-muted-foreground" id="logos"></div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="container py-24">
+      <div class="mx-auto max-w-2xl text-center reveal">
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Everything you need to take bookings</h2>
+        <p class="mt-4 text-muted-foreground">Services, staff, calendars, payments, customers and automation in one place.</p>
+      </div>
+      <div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" id="feature-grid"></div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="border-t bg-muted/30">
+      <div class="container py-24">
+        <div class="mx-auto max-w-2xl text-center reveal">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Live in four steps</h2>
+          <p class="mt-4 text-muted-foreground">Most businesses publish their booking page in under ten minutes.</p>
+        </div>
+        <ol class="mt-14 grid gap-6 md:grid-cols-4">
+          <li class="reveal"><span class="flex h-9 w-9 items-center justify-center rounded-full border bg-background text-sm font-semibold">1</span><h3 class="mt-4 font-semibold">Create a workspace</h3><p class="mt-2 text-sm text-muted-foreground">Add your business details, logo, time zone and locations.</p></li>
+          <li class="reveal"><span class="flex h-9 w-9 items-center justify-center rounded-full border bg-background text-sm font-semibold">2</span><h3 class="mt-4 font-semibold">Add services</h3><p class="mt-2 text-sm text-muted-foreground">Set duration, price, location and booking rules for each service.</p></li>
+          <li class="reveal"><span class="flex h-9 w-9 items-center justify-center rounded-full border bg-background text-sm font-semibold">3</span><h3 class="mt-4 font-semibold">Set availability</h3><p class="mt-2 text-sm text-muted-foreground">Invite staff, connect calendars and set working hours.</p></li>
+          <li class="reveal"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-semibold">4</span><h3 class="mt-4 font-semibold">Share your link</h3><p class="mt-2 text-sm text-muted-foreground">Share the page or embed it on your website, and start taking bookings.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section id="industries" class="container py-24">
+      <div class="mx-auto max-w-2xl text-center reveal">
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Built for the way you work</h2>
+        <p class="mt-4 text-muted-foreground">Pick your industry to see how Slotra fits.</p>
+      </div>
+      <div class="mt-10 flex justify-center overflow-x-auto"><div class="tabs-list" id="industry-tabs"></div></div>
+      <div class="mt-6 mx-auto max-w-4xl" id="industry-panel"></div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="border-t bg-muted/30">
+      <div class="container py-24">
+        <div class="mx-auto max-w-2xl text-center reveal">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Simple, transparent pricing</h2>
+          <p class="mt-4 text-muted-foreground">Start free, and upgrade when your business grows.</p>
+          <div class="mt-8 tabs-list" id="billing">
+            <button class="tabs-trigger" data-cycle="monthly" data-state="active">Monthly</button>
+            <button class="tabs-trigger" data-cycle="yearly">Yearly <span class="text-xs text-success">-20%</span></button>
+          </div>
+        </div>
+        <div class="mt-12 grid gap-6 md:grid-cols-3 max-w-5xl mx-auto" id="pricing-cards"></div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="container py-24">
+      <div class="grid gap-4 md:grid-cols-3">
+        <figure class="card p-6 reveal"><blockquote class="text-sm leading-relaxed">“No-shows at our clinic dropped by more than half in the first month. The SMS reminders alone pay for it.”</blockquote><figcaption class="mt-6 flex items-center gap-3"><span class="avatar h-9 w-9 text-xs">PN</span><div><p class="text-sm font-medium">Priya Nair</p><p class="text-xs text-muted-foreground">Smile Dental Studio</p></div></figcaption></figure>
+        <figure class="card p-6 reveal"><blockquote class="text-sm leading-relaxed">“Round-robin spreads interviews evenly across our eight recruiters. Candidates book themselves now, with no back-and-forth emails.”</blockquote><figcaption class="mt-6 flex items-center gap-3"><span class="avatar h-9 w-9 text-xs">DO</span><div><p class="text-sm font-medium">Daniel Ortiz</p><p class="text-xs text-muted-foreground">TalentBridge Recruiting</p></div></figcaption></figure>
+        <figure class="card p-6 reveal"><blockquote class="text-sm leading-relaxed">“Class packs and monthly memberships run themselves. Members love being able to reschedule from the portal.”</blockquote><figcaption class="mt-6 flex items-center gap-3"><span class="avatar h-9 w-9 text-xs">SL</span><div><p class="text-sm font-medium">Sofia Lindqvist</p><p class="text-xs text-muted-foreground">Flow Yoga Collective</p></div></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="border-t">
+      <div class="container py-24 max-w-3xl">
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl text-center">Frequently asked questions</h2>
+        <div class="accordion mt-10" id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="container pb-24">
+      <div class="card bg-primary text-primary-foreground border-primary px-6 py-16 text-center">
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Make every time slot count</h2>
+        <p class="mt-4 opacity-80 max-w-xl mx-auto">Start on the free plan. Your booking page can be live in five minutes.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="auth.html#register" class="btn btn-secondary btn-lg">Get started free</a>
+          <a href="dashboard.html" class="btn btn-lg !bg-transparent border !border-primary-foreground/25 !text-primary-foreground hover:!bg-primary-foreground/10">Explore the dashboard</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t">
+    <div class="container py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 text-sm">
+      <div class="lg:col-span-2">
+        <a href="index.html" class="flex items-center gap-2 font-semibold"><span class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="calendar-clock" class="h-4 w-4"></i></span>Slotra</a>
+        <p class="mt-4 text-muted-foreground max-w-xs">Appointment booking and scheduling for freelancers, clinics, salons, studios and growing teams.</p>
+      </div>
+      <div><p class="font-medium mb-3">Product</p><ul class="space-y-2 text-muted-foreground"><li><a href="#features" class="hover:text-foreground">Features</a></li><li><a href="#pricing" class="hover:text-foreground">Pricing</a></li><li><a href="booking.html" class="hover:text-foreground">Booking page demo</a></li><li><a href="dashboard.html" class="hover:text-foreground">Dashboard</a></li></ul></div>
+      <div><p class="font-medium mb-3">Portals</p><ul class="space-y-2 text-muted-foreground"><li><a href="portal.html" class="hover:text-foreground">Customer portal</a></li><li><a href="admin.html" class="hover:text-foreground">Super admin</a></li><li><a href="auth.html" class="hover:text-foreground">Log in</a></li></ul></div>
+      <div><p class="font-medium mb-3">Company</p><ul class="space-y-2 text-muted-foreground"><li><a href="#" class="hover:text-foreground">About</a></li><li><a href="#" class="hover:text-foreground">Contact</a></li><li><a href="#faq" class="hover:text-foreground">Help center</a></li><li><a href="#" class="hover:text-foreground">Privacy</a></li></ul></div>
+    </div>
+    <div class="border-t"><p class="container py-6 text-xs text-muted-foreground">© 2026 Slotra. All rights reserved.</p></div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/landing.js"></script>
+</body>
+</html>

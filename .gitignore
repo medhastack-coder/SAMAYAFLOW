@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+.env.local
+.DS_Store
+*.tsbuildinfo
+.env
+
+# Internal project documentation (kept out of the public repo)
+*.docx

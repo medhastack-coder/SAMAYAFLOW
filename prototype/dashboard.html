@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Slotra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tw-config.js"></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="font-sans">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-sidebar text-sidebar-foreground -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div class="p-2 relative">
+      <button class="sidebar-btn !h-12" data-dropdown="#ws-menu">
+        <span class="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="flower-2"></i></span>
+        <span class="flex-1 min-w-0 text-left leading-tight"><span class="block truncate font-semibold text-foreground" id="ws-name">Aura Wellness Studio</span><span class="block text-xs text-muted-foreground">Pro plan</span></span>
+        <i data-lucide="chevrons-up-down" class="text-muted-foreground"></i>
+      </button>
+      <div id="ws-menu" data-menu class="popover hidden left-2 right-2 top-14">
+        <p class="px-2 py-1.5 text-xs text-muted-foreground">Workspaces</p>
+        <button class="menu-item ws-opt"><span class="flex h-6 w-6 items-center justify-center rounded-sm border"><i data-lucide="flower-2" class="!h-3.5 !w-3.5"></i></span>Aura Wellness Studio<span class="ml-auto kbd">⌘1</span></button>
+        <button class="menu-item ws-opt"><span class="flex h-6 w-6 items-center justify-center rounded-sm border"><i data-lucide="scissors" class="!h-3.5 !w-3.5"></i></span>Glow Beauty Bar<span class="ml-auto kbd">⌘2</span></button>
+        <button class="menu-item ws-opt"><span class="flex h-6 w-6 items-center justify-center rounded-sm border"><i data-lucide="briefcase" class="!h-3.5 !w-3.5"></i></span>Morgan Consulting<span class="ml-auto kbd">⌘3</span></button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" onclick="UI.toast('New workspace setup opened','info')"><span class="flex h-6 w-6 items-center justify-center rounded-sm border"><i data-lucide="plus" class="!h-3.5 !w-3.5"></i></span>Add workspace</button>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-2 py-2 space-y-4" id="side-nav"></nav>
+
+    <div class="p-2 border-t border-sidebar-border relative">
+      <div class="mx-1 mb-2 rounded-lg border bg-background p-3">
+        <p class="text-sm font-medium">Booking page is live</p>
+        <p class="text-xs text-muted-foreground truncate">slotra.app/aura-wellness</p>
+        <a href="booking.html" target="_blank" class="btn btn-outline btn-sm w-full mt-2"><i data-lucide="external-link"></i>Open page</a>
+      </div>
+      <button class="sidebar-btn !h-12" data-dropdown="#user-menu">
+        <span class="avatar h-8 w-8 text-xs !rounded-lg">AM</span>
+        <span class="flex-1 min-w-0 text-left leading-tight"><span class="block truncate font-semibold text-foreground">Alex Morgan</span><span class="block truncate text-xs text-muted-foreground">alex@aurawellness.com</span></span>
+        <i data-lucide="chevrons-up-down" class="text-muted-foreground"></i>
+      </button>
+      <div id="user-menu" data-menu class="popover hidden left-2 right-2 bottom-16">
+        <a href="#settings" class="menu-item"><i data-lucide="user-cog"></i>Account & security</a>
+        <a href="portal.html" class="menu-item"><i data-lucide="contact"></i>Customer portal view</a>
+        <a href="admin.html" class="menu-item"><i data-lucide="shield"></i>Super admin</a>
+        <div class="menu-sep"></div>
+        <a href="auth.html" class="menu-item"><i data-lucide="log-out"></i>Log out</a>
+      </div>
+    </div>
+  </aside>
+  <div id="side-overlay" class="fixed inset-0 z-30 bg-black/60 hidden lg:hidden"></div>
+
+  <!-- Main -->
+  <div class="lg:pl-64 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/95 backdrop-blur px-4">
+      <button id="menu-btn" class="btn btn-ghost btn-icon btn-sm lg:hidden" aria-label="Open menu"><i data-lucide="panel-left"></i></button>
+      <span class="separator-v h-4 lg:hidden"></span>
+      <nav class="flex items-center gap-1.5 text-sm min-w-0">
+        <span class="hidden sm:inline text-muted-foreground" id="crumb-group">Overview</span>
+        <i data-lucide="chevron-right" class="hidden sm:inline h-3.5 w-3.5 text-muted-foreground"></i>
+        <span class="font-medium truncate" id="page-title">Dashboard</span>
+      </nav>
+      <div class="ml-auto flex items-center gap-1.5">
+        <button id="search-btn" class="btn btn-outline btn-sm hidden md:inline-flex w-56 justify-between font-normal text-muted-foreground"><span class="flex items-center gap-2"><i data-lucide="search"></i>Search…</span><span class="kbd">Ctrl K</span></button>
+        <button id="search-btn-m" class="btn btn-ghost btn-icon btn-sm md:hidden" aria-label="Search"><i data-lucide="search"></i></button>
+        <button class="btn btn-ghost btn-icon btn-sm" data-theme-toggle aria-label="Toggle theme"><i data-lucide="sun" class="dark:hidden"></i><i data-lucide="moon" class="hidden dark:block"></i></button>
+        <div class="relative">
+          <button class="btn btn-ghost btn-icon btn-sm relative" data-dropdown="#notif-menu" aria-label="Notifications"><i data-lucide="bell"></i><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive"></span></button>
+          <div id="notif-menu" data-menu class="popover hidden right-0 top-10 w-80 !p-0">
+            <div class="flex items-center justify-between px-4 py-3 border-b"><p class="text-sm font-semibold">Notifications</p><button class="text-xs text-muted-foreground hover:text-foreground" onclick="UI.toast('All notifications marked as read','info')">Mark all as read</button></div>
+            <div class="max-h-80 overflow-y-auto divide-y text-sm" id="notif-list"></div>
+          </div>
+        </div>
+        <button data-open="new-booking-modal" class="btn btn-sm"><i data-lucide="plus"></i><span class="hidden sm:inline">New booking</span></button>
+      </div>
+    </header>
+    <main id="view" class="flex-1 p-4 lg:p-6 w-full max-w-[1600px] mx-auto"></main>
+  </div>
+
+  <div id="overlay" class="overlay"></div>
+
+  <!-- Booking sheet -->
+  <aside id="booking-drawer" class="sheet">
+    <div class="flex items-start justify-between gap-4 p-6 pb-4">
+      <div><h3 class="text-lg font-semibold">Booking details</h3><p class="text-sm text-muted-foreground font-mono" id="bd-ref"></p></div>
+      <button data-close class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-6 pb-6" id="bd-body"></div>
+    <div class="border-t p-4 grid grid-cols-2 gap-2" id="bd-actions"></div>
+  </aside>
+
+  <!-- Customer sheet -->
+  <aside id="customer-drawer" class="sheet">
+    <div class="flex items-start justify-between gap-4 p-6 pb-4">
+      <h3 class="text-lg font-semibold">Customer</h3>
+      <button data-close class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-6 pb-6" id="cd-body"></div>
+  </aside>
+
+  <!-- New booking dialog -->
+  <div id="new-booking-modal" class="dialog">
+    <div class="dialog-content">
+      <div class="flex items-start justify-between"><div><h3 class="text-lg font-semibold">New booking</h3><p class="text-sm text-muted-foreground">Create an appointment on behalf of a customer.</p></div><button data-close class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <form id="new-booking-form" class="mt-5 grid grid-cols-2 gap-4">
+        <div class="col-span-2 grid gap-2"><label class="label">Customer</label><input required class="input" placeholder="Search or type a new name" list="cust-list" name="customer" /><datalist id="cust-list"></datalist></div>
+        <div class="col-span-2 grid gap-2"><label class="label">Service</label><select class="select" id="nb-service" name="service"></select></div>
+        <div class="grid gap-2"><label class="label">Provider</label><select class="select" id="nb-provider" name="provider"></select></div>
+        <div class="grid gap-2"><label class="label">Status</label><select class="select" name="status"><option value="confirmed">Confirmed</option><option value="pending">Pending</option></select></div>
+        <div class="grid gap-2"><label class="label">Date</label><input required type="date" class="input" name="date" /></div>
+        <div class="grid gap-2"><label class="label">Time</label><input required type="time" class="input" step="900" value="10:00" name="time" /></div>
+        <div class="col-span-2 grid gap-2"><label class="label">Internal note</label><textarea rows="2" class="textarea" placeholder="Only visible to staff" name="note"></textarea></div>
+        <label class="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked class="checkbox" />Email a confirmation to the customer</label>
+        <div class="col-span-2 flex justify-end gap-2 pt-2"><button type="button" data-close class="btn btn-outline">Cancel</button><button class="btn">Create booking</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Service dialog -->
+  <div id="service-modal" class="dialog">
+    <div class="dialog-content !max-w-2xl">
+      <div class="flex items-start justify-between"><div><h3 class="text-lg font-semibold" id="sm-title">New service</h3><p class="text-sm text-muted-foreground">Set what customers book, how long it takes and what it costs.</p></div><button data-close class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <form id="service-form" class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2 grid gap-2"><label class="label">Name</label><input required name="name" class="input" placeholder="e.g. Hot Stone Massage" /></div>
+        <div class="sm:col-span-2 grid gap-2"><label class="label">Description</label><textarea name="desc" rows="2" class="textarea" placeholder="What customers can expect"></textarea></div>
+        <div class="grid gap-2"><label class="label">Duration (minutes)</label><input name="duration" type="number" min="5" step="5" value="60" class="input" /></div>
+        <div class="grid gap-2"><label class="label">Price (USD)</label><input name="price" type="number" min="0" value="80" class="input" /></div>
+        <div class="grid gap-2"><label class="label">Type</label><select name="type" class="select"><option value="one">One-to-one</option><option value="group">Group (seats)</option></select></div>
+        <div class="grid gap-2"><label class="label">Location</label><select name="location" class="select"><option>In-person · Studio</option><option>Google Meet</option><option>Zoom</option><option>Phone call</option><option>Customer chooses</option></select></div>
+        <div class="grid gap-2"><label class="label">Buffer before / after (min)</label><div class="flex gap-2"><input type="number" value="0" class="input" /><input type="number" value="10" class="input" /></div></div>
+        <div class="grid gap-2"><label class="label">Minimum notice</label><select class="select"><option>1 hour</option><option selected>2 hours</option><option>24 hours</option><option>48 hours</option></select></div>
+        <div class="sm:col-span-2 grid gap-2"><label class="label">Calendar colour</label><div class="flex gap-2" id="color-pick"></div></div>
+        <label class="flex items-center justify-between rounded-lg border p-3 text-sm"><span><span class="block font-medium">Requires approval</span><span class="text-xs text-muted-foreground">Bookings stay pending until approved</span></span><span class="switch"><input type="checkbox" /><span></span></span></label>
+        <label class="flex items-center justify-between rounded-lg border p-3 text-sm"><span><span class="block font-medium">Allow rescheduling</span><span class="text-xs text-muted-foreground">Up to 24h before the start</span></span><span class="switch"><input type="checkbox" checked /><span></span></span></label>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2"><button type="button" data-close class="btn btn-outline">Cancel</button><button class="btn">Save service</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command palette -->
+  <div id="cmd-modal" class="dialog dialog-top">
+    <div class="dialog-content !p-0 !max-w-xl overflow-hidden">
+      <div class="flex items-center gap-2 border-b px-3"><i data-lucide="search" class="h-4 w-4 text-muted-foreground"></i><input id="cmd-input" class="flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground" placeholder="Type a command or search…" /></div>
+      <div id="cmd-results" class="max-h-80 overflow-y-auto p-1"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/dashboard-data.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

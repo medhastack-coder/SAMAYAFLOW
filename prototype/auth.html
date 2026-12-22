@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — Slotra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tw-config.js"></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="font-sans min-h-screen">
+  <div class="grid min-h-screen lg:grid-cols-2">
+    <!-- Brand panel -->
+    <aside class="relative hidden lg:flex flex-col justify-between bg-zinc-900 text-white p-10">
+      <a href="index.html" class="flex items-center gap-2 text-lg font-semibold">
+        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-white text-zinc-900"><i data-lucide="calendar-clock" class="h-4 w-4"></i></span>Slotra
+      </a>
+      <div class="max-w-md mx-auto w-full">
+        <div class="rounded-xl border border-white/10 bg-white/5 p-5">
+          <div class="flex items-center justify-between"><p class="text-sm font-medium">Today</p><p class="text-xs text-zinc-400">6 appointments</p></div>
+          <div class="mt-4 space-y-3 text-sm">
+            <div class="flex items-center gap-3"><span class="w-1 h-9 rounded bg-white"></span><div class="flex-1"><p>Hair colour & cut</p><p class="text-xs text-zinc-400">09:00 – 10:30 · Emma W.</p></div><span class="text-xs rounded-md border border-white/15 px-2 py-0.5">Paid</span></div>
+            <div class="flex items-center gap-3"><span class="w-1 h-9 rounded bg-zinc-500"></span><div class="flex-1"><p>Strategy call</p><p class="text-xs text-zinc-400">11:00 – 11:45 · Zoom</p></div><span class="text-xs rounded-md border border-white/15 px-2 py-0.5">Pending</span></div>
+            <div class="flex items-center gap-3"><span class="w-1 h-9 rounded bg-zinc-600"></span><div class="flex-1"><p>Yoga · group (8/12)</p><p class="text-xs text-zinc-400">17:30 – 18:30 · Studio A</p></div><span class="text-xs rounded-md border border-white/15 px-2 py-0.5">Group</span></div>
+          </div>
+        </div>
+      </div>
+      <blockquote class="space-y-2">
+        <p class="text-lg">“Slotra replaced three tools and a paper diary. Our team saves hours every week, and customers love booking online.”</p>
+        <footer class="text-sm text-zinc-400">Sofia Lindqvist, Flow Yoga Collective</footer>
+      </blockquote>
+    </aside>
+
+    <!-- Forms -->
+    <main class="relative flex items-center justify-center p-6 sm:p-10">
+      <div class="absolute right-4 top-4 flex items-center gap-1">
+        <button class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme"><i data-lucide="sun" class="dark:hidden"></i><i data-lucide="moon" class="hidden dark:block"></i></button>
+        <a href="#register" class="btn btn-ghost" id="switch-link">Sign up</a>
+      </div>
+
+      <div class="w-full max-w-[380px]">
+        <a href="index.html" class="lg:hidden flex items-center justify-center gap-2 font-semibold mb-8"><span class="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="calendar-clock" class="h-4 w-4"></i></span>Slotra</a>
+
+        <!-- LOGIN -->
+        <section data-panel="login" class="fade-in">
+          <div class="text-center space-y-2"><h1 class="text-2xl font-semibold tracking-tight">Welcome back</h1><p class="text-sm text-muted-foreground">Enter your email to sign in to your account</p></div>
+          <form id="login-form" class="mt-6 grid gap-4" novalidate>
+            <div class="grid gap-2"><label class="label" for="l-email">Email</label><input id="l-email" type="email" required class="input" placeholder="name@example.com" /></div>
+            <div class="grid gap-2">
+              <div class="flex items-center justify-between"><label class="label" for="l-pw">Password</label><a href="#forgot" class="text-sm underline-offset-4 hover:underline text-muted-foreground">Forgot password?</a></div>
+              <div class="relative"><input id="l-pw" type="password" required minlength="8" class="input pr-10" /><button type="button" class="pw-toggle absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label="Show password"><i data-lucide="eye" class="h-4 w-4"></i></button></div>
+            </div>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" checked /> Remember me</label>
+            <button class="btn w-full">Sign in</button>
+          </form>
+          <div class="relative my-6"><div class="separator"></div><span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-xs uppercase text-muted-foreground">Or continue with</span></div>
+          <div class="grid grid-cols-2 gap-3">
+            <button class="btn btn-outline"><svg viewBox="0 0 24 24" class="h-4 w-4"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.08 1.08-2.76 2.25-5.7 2.25-4.55 0-8.11-3.67-8.11-8.22s3.56-8.22 8.11-8.22c2.45 0 4.25.96 5.57 2.21l2.31-2.31C18.81 2.08 16.17.8 12.48.8 5.86.8.31 6.19.31 12.81s5.55 12.01 12.17 12.01c3.58 0 6.28-1.18 8.39-3.37 2.17-2.17 2.85-5.22 2.85-7.68 0-.76-.06-1.47-.18-2.05H12.48z"/></svg>Google</button>
+            <button class="btn btn-outline"><svg viewBox="0 0 24 24" class="h-4 w-4"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg>Microsoft</button>
+          </div>
+          <p class="mt-6 text-center text-sm text-muted-foreground">Booked an appointment? <a href="portal.html" class="underline underline-offset-4 hover:text-foreground">Open the customer portal</a></p>
+        </section>
+
+        <!-- 2FA -->
+        <section data-panel="twofa" class="hidden fade-in">
+          <div class="text-center space-y-2"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border"><i data-lucide="shield-check" class="h-5 w-5"></i></span><h1 class="text-2xl font-semibold tracking-tight">Two-factor verification</h1><p class="text-sm text-muted-foreground">Enter the 6-digit code from your authenticator app</p></div>
+          <form id="otp-form" class="mt-6 grid gap-4">
+            <div class="flex justify-center gap-2" id="otp">
+              <input maxlength="1" inputmode="numeric" class="input !w-11 !h-12 justify-center text-center text-lg font-semibold" /><input maxlength="1" inputmode="numeric" class="input !w-11 !h-12 text-center text-lg font-semibold" /><input maxlength="1" inputmode="numeric" class="input !w-11 !h-12 text-center text-lg font-semibold" />
+              <span class="self-center text-muted-foreground">-</span>
+              <input maxlength="1" inputmode="numeric" class="input !w-11 !h-12 text-center text-lg font-semibold" /><input maxlength="1" inputmode="numeric" class="input !w-11 !h-12 text-center text-lg font-semibold" /><input maxlength="1" inputmode="numeric" class="input !w-11 !h-12 text-center text-lg font-semibold" />
+            </div>
+            <button class="btn w-full">Verify</button>
+            <a href="#login" class="btn btn-ghost w-full"><i data-lucide="arrow-left"></i>Back to sign in</a>
+          </form>
+        </section>
+
+        <!-- REGISTER -->
+        <section data-panel="register" class="hidden fade-in">
+          <div class="flex items-center gap-2 text-sm mb-6">
+            <span id="reg-s1" class="flex items-center gap-2 font-medium"><span class="step-dot current">1</span>Account</span>
+            <span class="separator flex-1"></span>
+            <span id="reg-s2" class="flex items-center gap-2 text-muted-foreground"><span class="step-dot">2</span>Workspace</span>
+          </div>
+          <form id="reg-form-1" class="grid gap-4" novalidate>
+            <div class="text-center space-y-2"><h1 class="text-2xl font-semibold tracking-tight">Create an account</h1><p class="text-sm text-muted-foreground">Free on the Starter plan. No credit card needed.</p></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="grid gap-2"><label class="label">First name</label><input required class="input" placeholder="Alex" /></div>
+              <div class="grid gap-2"><label class="label">Last name</label><input required class="input" placeholder="Morgan" /></div>
+            </div>
+            <div class="grid gap-2"><label class="label">Work email</label><input type="email" required class="input" placeholder="alex@studio.com" /></div>
+            <div class="grid gap-2">
+              <label class="label">Password</label>
+              <div class="relative"><input id="reg-pw" type="password" required minlength="8" class="input pr-10" placeholder="At least 8 characters" /><button type="button" class="pw-toggle absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><i data-lucide="eye" class="h-4 w-4"></i></button></div>
+              <div class="grid grid-cols-4 gap-1.5" id="pw-meter"><span class="h-1 rounded-full bg-muted"></span><span class="h-1 rounded-full bg-muted"></span><span class="h-1 rounded-full bg-muted"></span><span class="h-1 rounded-full bg-muted"></span></div>
+              <p class="text-xs text-muted-foreground" id="pw-label">Use 8+ characters with letters, numbers and symbols.</p>
+            </div>
+            <label class="flex items-start gap-2 text-sm text-muted-foreground"><input type="checkbox" required class="checkbox mt-0.5" /> I agree to the Terms of Service and Privacy Policy.</label>
+            <button class="btn w-full">Continue</button>
+            <p class="text-center text-sm text-muted-foreground">Already have an account? <a href="#login" class="underline underline-offset-4 hover:text-foreground">Sign in</a></p>
+          </form>
+          <form id="reg-form-2" class="grid gap-4 hidden" novalidate>
+            <div class="text-center space-y-2"><h1 class="text-2xl font-semibold tracking-tight">Set up your workspace</h1><p class="text-sm text-muted-foreground">You can change this later in Settings.</p></div>
+            <div class="grid gap-2"><label class="label">Business name</label><input required id="biz-name" class="input" placeholder="Glow Studio" /></div>
+            <div class="grid gap-2"><label class="label">Booking URL</label><div class="flex"><span class="inline-flex items-center rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground">slotra.app/</span><input id="biz-slug" class="input !rounded-l-none" placeholder="glow-studio" /></div></div>
+            <div class="grid gap-2"><label class="label">Industry</label><div class="grid grid-cols-3 gap-2" id="industry-pick"></div></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="grid gap-2"><label class="label">Time zone</label><select class="select" id="tz-select"></select></div>
+              <div class="grid gap-2"><label class="label">Team size</label><select class="select"><option>Just me</option><option>2–5</option><option>6–20</option><option>20+</option></select></div>
+            </div>
+            <button class="btn w-full">Create workspace</button>
+          </form>
+        </section>
+
+        <!-- FORGOT -->
+        <section data-panel="forgot" class="hidden fade-in">
+          <div class="text-center space-y-2"><h1 class="text-2xl font-semibold tracking-tight">Reset your password</h1><p class="text-sm text-muted-foreground">We'll email you a secure link to reset it</p></div>
+          <form id="forgot-form" class="mt-6 grid gap-4">
+            <div class="grid gap-2"><label class="label">Email</label><input type="email" required class="input" placeholder="name@example.com" /></div>
+            <button class="btn w-full">Send reset link</button>
+            <a href="#login" class="btn btn-ghost w-full"><i data-lucide="arrow-left"></i>Back to sign in</a>
+          </form>
+        </section>
+
+        <!-- VERIFY -->
+        <section data-panel="verify" class="hidden fade-in text-center">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border"><i data-lucide="mail-check" class="h-5 w-5"></i></span>
+          <h1 class="mt-4 text-2xl font-semibold tracking-tight">Check your email</h1>
+          <p class="mt-2 text-sm text-muted-foreground">We sent you a verification link. Click it to activate your workspace.</p>
+          <a href="dashboard.html" class="btn w-full mt-6">Continue to dashboard</a>
+          <button class="btn btn-ghost w-full mt-2" onclick="UI.toast('Verification email sent again','info')">Resend email</button>
+        </section>
+
+        <p class="mt-8 text-center text-xs text-muted-foreground">By continuing, you agree to our <a href="#" class="underline underline-offset-4">Terms</a> and <a href="#" class="underline underline-offset-4">Privacy Policy</a>.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>

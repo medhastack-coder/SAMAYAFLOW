@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My bookings — Aura Wellness Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tw-config.js"></script>
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="font-sans min-h-screen bg-muted/40">
+  <!-- Passwordless sign-in -->
+  <section id="gate" class="min-h-screen grid place-items-center p-6">
+    <div class="card w-full max-w-sm fade-in">
+      <div class="card-header items-center text-center">
+        <span class="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="flower-2" class="h-5 w-5"></i></span>
+        <p class="card-title text-xl mt-2">Manage your bookings</p>
+        <p class="card-description">Aura Wellness Studio · Customer portal</p>
+      </div>
+      <div class="card-content">
+        <form id="magic-form" class="grid gap-4">
+          <div class="grid gap-2"><label class="label" for="m-email">Email</label><input id="m-email" type="email" required class="input" value="jordan.lee@mail.com" /></div>
+          <button class="btn w-full"><i data-lucide="mail"></i>Email me a sign-in link</button>
+        </form>
+        <div id="magic-sent" class="hidden mt-4 rounded-lg border p-4 text-sm">
+          <p class="flex items-center gap-2 font-medium"><i data-lucide="mail-check" class="h-4 w-4"></i>Check your inbox</p>
+          <p class="mt-1 text-muted-foreground">The link expires in 15 minutes.</p>
+          <button id="demo-enter" class="btn btn-outline btn-sm w-full mt-3">Open the demo now</button>
+        </div>
+        <p class="mt-4 text-center text-xs text-muted-foreground">Prefer a password? <a href="auth.html" class="underline underline-offset-4">Sign in with your account</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portal -->
+  <div id="app" class="hidden">
+    <header class="sticky top-0 z-30 border-b bg-background">
+      <div class="container flex h-14 items-center gap-4">
+        <a href="booking.html" class="flex items-center gap-2 font-semibold"><span class="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground"><i data-lucide="flower-2" class="h-4 w-4"></i></span><span class="hidden sm:inline">Aura Wellness</span></a>
+        <nav class="flex-1 overflow-x-auto"><div class="tabs-list" id="tabs"></div></nav>
+        <button class="btn btn-ghost btn-icon btn-sm" data-theme-toggle aria-label="Toggle theme"><i data-lucide="sun" class="dark:hidden"></i><i data-lucide="moon" class="hidden dark:block"></i></button>
+        <a href="booking.html" class="btn btn-sm hidden md:inline-flex"><i data-lucide="plus"></i>Book</a>
+        <span class="avatar h-8 w-8 text-xs">JL</span>
+      </div>
+    </header>
+    <main class="container py-8" id="portal-view"></main>
+  </div>
+
+  <div id="overlay" class="overlay"></div>
+  <div id="resched-modal" class="dialog">
+    <div class="dialog-content">
+      <div class="flex items-start justify-between"><div><h3 class="text-lg font-semibold">Reschedule appointment</h3><p class="text-sm text-muted-foreground" id="rs-service"></p></div><button data-close class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><i data-lucide="x"></i></button></div>
+      <div class="mt-5 flex gap-2 overflow-x-auto pb-1" id="rs-days"></div>
+      <div class="mt-4 grid grid-cols-4 gap-2" id="rs-slots"></div>
+      <div class="mt-6 flex justify-end gap-2"><button data-close class="btn btn-outline">Keep current time</button><button id="rs-confirm" class="btn" disabled>Confirm new time</button></div>
+    </div>
+  </div>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/portal.js"></script>
+</body>
+</html>
