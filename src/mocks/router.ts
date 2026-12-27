@@ -7,6 +7,8 @@ export interface MockRequest {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body: any;
   token: string | null;
+  /** From the X-Workspace-Id header */
+  workspaceId: string | null;
 }
 
 type Handler = (req: MockRequest) => unknown;
@@ -22,6 +24,16 @@ export class HttpError extends Error {
     this.fields = fields;
   }
 }
+
+/**
+ * Stands in for the real API's HttpOnly sign-in cookie. Pages never read it;
+ * only this mock server does.
+ */
+const COOKIE = 'mock-server-role';
+export const mockCookie = {
+  get: () => localStorage.getItem(COOKIE),
+  set: (role: string | null) => (role ? localStorage.setItem(COOKIE, role) : localStorage.removeItem(COOKIE)),
+};
 
 const routes: { method: Method; parts: string[]; handler: Handler }[] = [];
 
@@ -53,7 +65,8 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     params: found?.params ?? {},
     query: Object.fromEntries(Object.entries(config.params ?? {}).map(([k, v]) => [k, String(v)])),
     body: typeof config.data === 'string' && config.data ? JSON.parse(config.data) : (config.data ?? {}),
-    token: auth.startsWith('Bearer ') ? auth.slice(7) : null,
+    token: auth.startsWith('Bearer ') ? auth.slice(7) : mockCookie.get() && `mock.${mockCookie.get()}`,
+    workspaceId: config.headers?.['X-Workspace-Id'] ? String(config.headers['X-Workspace-Id']) : null,
   };
 
   const respond = (status: number, data: unknown): AxiosResponse => ({

@@ -31,7 +31,7 @@ function BookingPageCard() {
         </span>
         Booking page is live
       </p>
-      <p className="truncate text-xs text-muted-foreground">slotra.app/{session?.workspace.slug}</p>
+      <p className="truncate text-xs text-muted-foreground">slotra.app/{session?.workspace?.slug}</p>
       <Button variant="outline" size="sm" className="mt-2 w-full" asChild>
         <Link to="/book" target="_blank">
           <ExternalLink />

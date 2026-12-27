@@ -17,7 +17,7 @@ function StaffHeader() {
         <CalendarClock className="size-4" />
       </span>
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-sm font-semibold text-foreground">{session?.workspace.name}</span>
+        <span className="block truncate text-sm font-semibold text-foreground">{session?.workspace?.name}</span>
         <span className="block text-xs text-muted-foreground">Staff portal</span>
       </span>
     </div>

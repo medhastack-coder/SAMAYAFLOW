@@ -1,19 +1,41 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { ApiError } from '@/services/api/client';
 import type { Role } from '@/types/domain';
 import { useSessionStore } from '@/stores/session-store';
 import { authApi } from './api';
 
 export const sessionKey = ['session'] as const;
 
+async function fetchSession(workspaceId: string | null) {
+  try {
+    return await authApi.me(workspaceId);
+  } catch (err) {
+    // The user was removed from the workspace they last used, so fall back to another
+    if (workspaceId && err instanceof ApiError && err.status === 404) return authApi.me(null);
+    throw err;
+  }
+}
+
+/** Loads a workspace's session into the cache first, then makes that workspace current. */
+async function openSession(qc: QueryClient, workspaceId: string | null) {
+  const session = await fetchSession(workspaceId);
+  const id = session.workspace?.id ?? null;
+  qc.setQueryData([...sessionKey, id], session);
+  useSessionStore.getState().setWorkspaceId(id);
+  return session;
+}
+
 /** The signed-in user, their role, workspace and server-granted permissions. */
 export function useSession() {
-  const token = useSessionStore((s) => s.token);
+  const signedIn = useSessionStore((s) => s.signedIn);
+  const workspaceId = useSessionStore((s) => s.workspaceId);
+  const qc = useQueryClient();
   return useQuery({
-    queryKey: [...sessionKey, token],
-    queryFn: authApi.me,
-    enabled: !!token,
+    queryKey: [...sessionKey, workspaceId],
+    queryFn: () => openSession(qc, workspaceId),
+    enabled: signedIn,
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -22,13 +44,13 @@ export function useSession() {
 export const homePathFor = (role: Role) =>
   ({ owner: '/app', admin: '/app', staff: '/staff', superadmin: '/admin', customer: '/portal' })[role];
 
-/** Stores a new token, loads the session for it and returns the right portal path. */
+/** Call once the server has set the sign-in cookie. Loads the session and returns the right portal path. */
 export function useStartSession() {
   const qc = useQueryClient();
-  const setToken = useSessionStore((s) => s.setToken);
-  return async (token: string) => {
-    setToken(token);
-    const session = await qc.fetchQuery({ queryKey: [...sessionKey, token], queryFn: authApi.me });
+  const setSignedIn = useSessionStore((s) => s.setSignedIn);
+  return async () => {
+    const session = await openSession(qc, null);
+    setSignedIn(true);
     return homePathFor(session.role);
   };
 }
@@ -36,24 +58,28 @@ export function useStartSession() {
 export function useLogout() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const clear = useSessionStore((s) => s.setToken);
+  const setSignedIn = useSessionStore((s) => s.setSignedIn);
   return useMutation({
     mutationFn: authApi.logout,
-    onSettled: () => {
-      clear(null);
+    onSuccess: () => {
+      setSignedIn(false);
       qc.clear();
       navigate('/login');
     },
+    // The cookie is still valid, so do not pretend the user is signed out
+    onError: (err) => toast.error(`Could not sign out. ${err.message}`),
   });
 }
 
 export function useSwitchWorkspace() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: authApi.switchWorkspace,
-    onSuccess: (ws) => {
-      qc.invalidateQueries();
-      toast.info(`Switched to ${ws.name}`);
+    mutationFn: (id: string) => openSession(qc, id),
+    onSuccess: (session) => {
+      // Drop the previous workspace's data instead of showing it while the new data loads
+      qc.resetQueries({ predicate: (q) => q.queryKey[0] !== sessionKey[0] });
+      toast.info(`Switched to ${session.workspace?.name}`);
     },
+    onError: (err) => toast.error(err.message),
   });
 }

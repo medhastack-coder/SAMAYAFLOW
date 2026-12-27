@@ -30,11 +30,11 @@ export function FullScreenLoader() {
  * permissions on every request.
  */
 export function RequirePortal({ portal, children }: { portal: Portal; children: ReactNode }) {
-  const token = useSessionStore((s) => s.token);
+  const signedIn = useSessionStore((s) => s.signedIn);
   const location = useLocation();
   const session = useSession();
 
-  if (!token) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+  if (!signedIn) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   if (session.isPending) return <FullScreenLoader />;
   if (session.isError) {
     return (

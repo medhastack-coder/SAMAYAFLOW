@@ -13,7 +13,7 @@ import { AuthHeading } from '../components/auth-heading';
 const LENGTH = 6;
 
 export default function TwoFactorPage() {
-  const { state } = useLocation() as { state: { challengeId?: string } | null };
+  const { state } = useLocation() as { state: { twoFactor?: boolean } | null };
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const startSession = useStartSession();
@@ -23,8 +23,8 @@ export default function TwoFactorPage() {
 
   const verify = useMutation({
     mutationFn: authApi.verifyTwoFactor,
-    onSuccess: async ({ token }) => {
-      const home = await startSession(token);
+    onSuccess: async () => {
+      const home = await startSession();
       toast.success('Signed in successfully');
       navigate(params.get('next') ?? home, { replace: true });
     },
@@ -41,7 +41,7 @@ export default function TwoFactorPage() {
     refs.current[0]?.focus();
   }, []);
 
-  if (!state?.challengeId) return <Navigate to="/login" replace />;
+  if (!state?.twoFactor) return <Navigate to="/login" replace />;
 
   const setAt = (i: number, v: string) => setDigits((d) => d.map((x, j) => (j === i ? v : x)));
 
@@ -59,7 +59,7 @@ export default function TwoFactorPage() {
       shake.start({ x: [0, -8, 8, -4, 4, 0], transition: { duration: 0.35 } });
       return toast.error('Enter all 6 digits');
     }
-    verify.mutate({ challengeId: state.challengeId!, code: digits.join('') });
+    verify.mutate(digits.join(''));
   };
 
   return (

@@ -4,6 +4,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'motion/react';
+import { toast } from 'sonner';
 import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/misc';
 import { authApi } from '../api';
 import { loginSchema, type LoginValues } from '../schemas';
+import { useStartSession } from '../hooks';
 import { AuthHeading } from '../components/auth-heading';
 import { PasswordInput } from '../components/password-input';
 
@@ -41,9 +43,18 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { register, handleSubmit, setValue, control, formState } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '', remember: true } });
+  const startSession = useStartSession();
+  const next = params.get('next');
   const login = useMutation({
-    mutationFn: authApi.login,
-    onSuccess: ({ challengeId }) => navigate(`/login/verify${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`, { state: { challengeId } }),
+    mutationFn: async (v: LoginValues) => {
+      const { twoFactorRequired } = await authApi.login({ email: v.email, password: v.password });
+      return twoFactorRequired ? null : startSession();
+    },
+    onSuccess: (home) =>
+      home === null
+        ? navigate(`/login/verify${next ? `?next=${encodeURIComponent(next)}` : ''}`, { state: { twoFactor: true } })
+        : navigate(next ?? home, { replace: true }),
+    onError: (err) => toast.error(err.message),
   });
 
   useEffect(() => {
@@ -52,7 +63,7 @@ export default function LoginPage() {
 
   const fillDemo = (email: string) => {
     setValue('email', email, { shouldValidate: true });
-    setValue('password', 'demo-password', { shouldValidate: true });
+    setValue('password', 'correct-horse-battery', { shouldValidate: true });
   };
 
   const e = formState.errors;

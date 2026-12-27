@@ -60,4 +60,4 @@ export function AppIcon({ name, ...props }: { name: IconKey } & LucideProps) {
   return <Icon {...props} />;
 }
 
-export const WORKSPACE_ICONS: Record<Workspace['icon'], LucideIcon> = { flower: Flower2, scissors: Scissors, briefcase: Briefcase };
+export const WORKSPACE_ICONS: Record<NonNullable<Workspace['icon']>, LucideIcon> = { flower: Flower2, scissors: Scissors, briefcase: Briefcase };

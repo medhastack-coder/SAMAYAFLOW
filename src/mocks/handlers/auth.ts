@@ -1,7 +1,8 @@
+import type { MeResponse } from '@/features/auth/api';
 import type { Role, Session } from '@/types/domain';
 import { P } from '@/modules/permissions';
 import { team, workspaces } from '../db';
-import { HttpError, route, type MockRequest } from '../router';
+import { HttpError, mockCookie, route, type MockRequest } from '../router';
 
 const ROLE_PERMISSIONS: Record<Role, string[]> = {
   owner: [P.dashboardView, P.calendarView, P.bookingsView, P.bookingsManage, P.servicesManage, P.availabilityManage, P.teamManage, P.customersView, P.customersExport, P.formsManage, P.pagesManage, P.paymentsManage, P.automationManage, P.analyticsView, P.integrationsManage, P.settingsManage],
@@ -18,7 +19,8 @@ const USERS: Record<Exclude<Role, 'customer'>, Session['user']> = {
   superadmin: { id: 'u0', name: 'Platform Admin', email: 'superadmin@slotra.app' },
 };
 
-let currentWorkspace = 0;
+/** The account waiting for its two-factor code */
+let pending: Role | null = null;
 
 /** Demo tokens look like "mock.owner". A real API issues signed tokens. */
 export function roleFromToken(token: string | null): Role {
@@ -44,14 +46,17 @@ function roleForEmail(email: string): Role {
 }
 
 route('POST', '/auth/login', ({ body }) => {
-  if (!body.email || String(body.password ?? '').length < 8) throw new HttpError(422, 'Email or password is incorrect.');
-  return { challengeId: btoa(roleForEmail(body.email)) };
+  if (!body.email || String(body.password ?? '').length < 8) throw new HttpError(401, 'Email or password is incorrect.');
+  pending = roleForEmail(body.email);
+  return { data: { twoFactorRequired: true } };
 });
 
 route('POST', '/auth/2fa', ({ body }) => {
+  if (!pending) throw new HttpError(401, 'Please sign in again.');
   if (!/^\d{6}$/.test(body.code ?? '')) throw new HttpError(422, 'Enter the 6-digit code from your authenticator app.');
-  if (body.code === '000000') throw new HttpError(422, 'That code has expired. Try the next one.');
-  return { token: 'mock.' + atob(body.challengeId) };
+  if (body.code === '000000') throw new HttpError(401, 'That code is not correct.');
+  mockCookie.set(pending);
+  pending = null;
 });
 
 route('POST', '/auth/register', ({ body }) => {
@@ -59,27 +64,27 @@ route('POST', '/auth/register', ({ body }) => {
   return { ok: true };
 });
 
-route('POST', '/auth/workspace', () => ({ token: 'mock.owner' }));
+route('POST', '/auth/workspace', () => {
+  mockCookie.set('owner');
+  return { ok: true };
+});
 route('POST', '/auth/forgot', () => ({ ok: true }));
 route('POST', '/auth/resend-verification', () => ({ ok: true }));
-route('POST', '/auth/logout', () => ({ ok: true }));
+route('POST', '/auth/logout', () => mockCookie.set(null));
 
-route('GET', '/me', (req): Session => {
+route('GET', '/me', (req): MeResponse => {
   const role = roleFromToken(req.token);
   if (role === 'customer') throw new HttpError(403, 'Customers use the customer portal.');
+  const workspace = req.workspaceId ? workspaces.find((w) => w.id === req.workspaceId) : workspaces[0];
+  if (!workspace) throw new HttpError(404, 'We could not find that.');
   return {
-    user: USERS[role],
-    role,
-    memberId: role === 'staff' ? team[0].id : undefined,
-    workspace: workspaces[currentWorkspace],
-    workspaces,
-    permissions: ROLE_PERMISSIONS[role],
+    data: {
+      user: USERS[role],
+      workspace,
+      workspaces,
+      roles: role === 'superadmin' ? [] : [role],
+      providerId: role === 'staff' ? team[0].id : null,
+      permissions: ROLE_PERMISSIONS[role],
+    },
   };
-});
-
-route('POST', '/workspaces/switch', ({ body }) => {
-  const i = workspaces.findIndex((w) => w.id === body.id);
-  if (i < 0) throw new HttpError(404, 'Workspace not found');
-  currentWorkspace = i;
-  return workspaces[i];
 });

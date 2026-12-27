@@ -14,8 +14,8 @@ import { SelectableCard } from '@/components/selectable-card';
 import { cn, slugify } from '@/lib/utils';
 import { detectedTimeZone } from '@/lib/format';
 import { slide, spring } from '@/design-system/motion';
-import { useSessionStore } from '@/stores/session-store';
 import { authApi } from '../api';
+import { useStartSession } from '../hooks';
 import { registerSchema, workspaceSchema, type RegisterValues, type WorkspaceValues } from '../schemas';
 import { AuthHeading } from '../components/auth-heading';
 import { PasswordInput, PasswordMeter } from '../components/password-input';
@@ -106,7 +106,7 @@ function AccountStep({ onDone }: { onDone: () => void }) {
 
 function WorkspaceStep() {
   const navigate = useNavigate();
-  const setToken = useSessionStore((s) => s.setToken);
+  const startSession = useStartSession();
   const [tzList] = useState(zones);
   const { register, handleSubmit, control, setValue, formState } = useForm<WorkspaceValues>({
     resolver: zodResolver(workspaceSchema),
@@ -114,8 +114,8 @@ function WorkspaceStep() {
   });
   const mutation = useMutation({
     mutationFn: authApi.createWorkspace,
-    onSuccess: ({ token }) => {
-      setToken(token);
+    onSuccess: async () => {
+      await startSession();
       toast.success('Workspace created');
       navigate('/verify-email');
     },

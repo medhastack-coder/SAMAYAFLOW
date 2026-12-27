@@ -212,8 +212,9 @@ export interface Workspace {
   id: string;
   name: string;
   slug: string;
-  plan: 'Starter' | 'Pro' | 'Teams';
-  icon: 'flower' | 'scissors' | 'briefcase';
+  /** Demo data only, until plans arrive with the first release */
+  plan?: 'Starter' | 'Pro' | 'Teams';
+  icon?: 'flower' | 'scissors' | 'briefcase';
 }
 
 /** Server-defined roles. The server decides permissions; the UI only reads them. */
@@ -224,7 +225,8 @@ export interface Session {
   role: Role;
   /** Team member id when the user is a service provider */
   memberId?: string;
-  workspace: Workspace;
+  /** Null for a user who has not created or joined one */
+  workspace: Workspace | null;
   workspaces: Workspace[];
   permissions: string[];
 }
