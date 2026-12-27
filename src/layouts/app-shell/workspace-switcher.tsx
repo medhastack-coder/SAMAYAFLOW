@@ -1,5 +1,5 @@
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
-import { toast } from 'sonner';
+import { useNavigate } from 'react-router';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Kbd } from '@/components/ui/misc';
 import { WORKSPACE_ICONS } from '@/components/icons';
@@ -10,6 +10,7 @@ import { sidebarItemClass } from './sidebar';
 export function WorkspaceSwitcher() {
   const { data: session } = useSession();
   const switchWs = useSwitchWorkspace();
+  const navigate = useNavigate();
   const current = session?.workspace;
   if (!session || !current) return null;
   const Icon = WORKSPACE_ICONS[current.icon ?? 'briefcase'];
@@ -41,7 +42,7 @@ export function WorkspaceSwitcher() {
           );
         })}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => toast.info('New workspace setup opened')}>
+        <DropdownMenuItem onSelect={() => navigate('/welcome')}>
           <span className="flex size-6 items-center justify-center rounded-sm border">
             <Plus className="!size-3.5" />
           </span>

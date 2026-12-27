@@ -22,6 +22,7 @@ export default function ForgotPasswordPage() {
       toast.info('If an account exists for that email, a reset link is on its way');
       navigate('/login');
     },
+    onError: (err) => toast.error(err.message),
   });
 
   useEffect(() => {

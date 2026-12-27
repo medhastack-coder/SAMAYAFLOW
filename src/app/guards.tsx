@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { LoaderCircle, ShieldX } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useSession, homePathFor } from '@/features/auth/hooks';
+import { useSession, homePathFor, needsWorkspace } from '@/features/auth/hooks';
 import { useSessionStore } from '@/stores/session-store';
 import { ErrorState } from '@/components/query-state';
 import type { Portal } from '@/modules/types';
@@ -43,6 +43,7 @@ export function RequirePortal({ portal, children }: { portal: Portal; children: 
       </div>
     );
   }
+  if (needsWorkspace(session.data)) return <Navigate to="/welcome" replace />;
   if (!PORTAL_ROLES[portal].includes(session.data.role)) return <Navigate to={homePathFor(session.data.role)} replace />;
   return <>{children}</>;
 }

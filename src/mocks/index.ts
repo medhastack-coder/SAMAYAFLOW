@@ -2,7 +2,7 @@ import axios, { type AxiosAdapter } from 'axios';
 import type { MeResponse } from '@/features/auth/api';
 import { api } from '@/services/api/client';
 
-/** Addresses the real backend already answers, for example "/auth/login,/auth/2fa,/auth/logout,/me" */
+/** Addresses the real backend already answers. A final * matches the rest, for example "/auth/*,/me,/workspaces" */
 const LIVE = String(import.meta.env.VITE_LIVE_API ?? '')
   .split(',')
   .map((path) => path.trim())
@@ -24,7 +24,8 @@ export async function enableMocks() {
   const realAdapter = axios.getAdapter(axios.defaults.adapter);
 
   const adapter: AxiosAdapter = async (config) => {
-    if (!LIVE.includes((config.url ?? '').split('?')[0])) return mockAdapter(config);
+    const path = (config.url ?? '').split('?')[0];
+    if (!LIVE.some((live) => (live.endsWith('*') ? path.startsWith(live.slice(0, -1)) : path === live))) return mockAdapter(config);
     const res = await realAdapter(config);
     if (config.url === '/auth/logout') mockCookie.set(null);
     if (config.url === '/me') {

@@ -39,7 +39,10 @@ export const startOfDay = (d: Date) => {
 /** Monday of the week containing `d` */
 export const startOfWeek = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
 
-export const detectedTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+/** Browsers still use India's old zone name */
+export const currentZoneName = (zone: string) => (zone === 'Asia/Calcutta' ? 'Asia/Kolkata' : zone);
+
+export const detectedTimeZone = () => currentZoneName(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
 

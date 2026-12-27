@@ -42,7 +42,7 @@ export function PasswordMeter({ value }: { value: string }) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {value ? `Strength: ${label}` : 'Use 8+ characters with letters, numbers and symbols.'}
+        {value ? `Strength: ${label}` : 'Use 12 or more characters. A few unrelated words work well.'}
       </p>
     </>
   );

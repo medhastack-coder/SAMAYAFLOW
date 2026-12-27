@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { ApiError } from '@/services/api/client';
-import type { Role } from '@/types/domain';
+import type { Role, Session } from '@/types/domain';
 import { useSessionStore } from '@/stores/session-store';
-import { authApi } from './api';
+import { authApi, type WorkspaceInput } from './api';
 
 export const sessionKey = ['session'] as const;
 
@@ -44,6 +44,9 @@ export function useSession() {
 export const homePathFor = (role: Role) =>
   ({ owner: '/app', admin: '/app', staff: '/staff', superadmin: '/admin', customer: '/portal' })[role];
 
+/** A new user has no workspace yet, and must create one first. */
+export const needsWorkspace = (session: Session) => !session.workspace && session.role !== 'superadmin';
+
 /** Call once the server has set the sign-in cookie. Loads the session and returns the right portal path. */
 export function useStartSession() {
   const qc = useQueryClient();
@@ -51,8 +54,20 @@ export function useStartSession() {
   return async () => {
     const session = await openSession(qc, null);
     setSignedIn(true);
-    return homePathFor(session.role);
+    return needsWorkspace(session) ? '/welcome' : homePathFor(session.role);
   };
+}
+
+export function useCreateWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: Pick<WorkspaceInput, 'name' | 'industry' | 'timeZone'>) => {
+      // India first (decision D3). Both can be changed in Settings.
+      const workspace = await authApi.createWorkspace({ ...values, currency: 'INR', locale: 'en-IN' });
+      await openSession(qc, workspace.id);
+      qc.resetQueries({ predicate: (q) => q.queryKey[0] !== sessionKey[0] });
+    },
+  });
 }
 
 export function useLogout() {

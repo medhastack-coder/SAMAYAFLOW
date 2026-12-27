@@ -1,5 +1,6 @@
 import type { MeResponse } from '@/features/auth/api';
 import type { Role, Session } from '@/types/domain';
+import { slugify } from '@/lib/utils';
 import { P } from '@/modules/permissions';
 import { team, workspaces } from '../db';
 import { HttpError, mockCookie, route, type MockRequest } from '../router';
@@ -59,17 +60,24 @@ route('POST', '/auth/2fa', ({ body }) => {
   pending = null;
 });
 
+// The same answer whether or not the email is known, like the real API
+const OK = { data: { ok: true } };
+
 route('POST', '/auth/register', ({ body }) => {
-  if (String(body.email).endsWith('@taken.com')) throw new HttpError(422, 'An account with this email already exists.', { email: 'Already registered' });
-  return { ok: true };
+  if (String(body.password ?? '').length < 12) throw new HttpError(422, 'Please correct the highlighted fields.', { password: 'Use at least 12 characters' });
+  return OK;
 });
 
-route('POST', '/auth/workspace', () => {
-  mockCookie.set('owner');
-  return { ok: true };
+route('POST', '/workspaces', (req) => {
+  requireRole(req, 'owner', 'admin', 'staff');
+  const workspace = { id: `w${workspaces.length + 1}`, name: String(req.body.name), slug: slugify(String(req.body.name)), icon: 'briefcase' as const };
+  workspaces.push(workspace);
+  return { data: workspace };
 });
-route('POST', '/auth/forgot', () => ({ ok: true }));
-route('POST', '/auth/resend-verification', () => ({ ok: true }));
+route('POST', '/auth/verify-email', () => undefined);
+route('POST', '/auth/reset', () => undefined);
+route('POST', '/auth/forgot', () => OK);
+route('POST', '/auth/resend-verification', () => OK);
 route('POST', '/auth/logout', () => mockCookie.set(null));
 
 route('GET', '/me', (req): MeResponse => {

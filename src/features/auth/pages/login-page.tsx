@@ -53,7 +53,7 @@ export default function LoginPage() {
     onSuccess: (home) =>
       home === null
         ? navigate(`/login/verify${next ? `?next=${encodeURIComponent(next)}` : ''}`, { state: { twoFactor: true } })
-        : navigate(next ?? home, { replace: true }),
+        : navigate(home === '/welcome' ? home : (next ?? home), { replace: true }),
     onError: (err) => toast.error(err.message),
   });
 

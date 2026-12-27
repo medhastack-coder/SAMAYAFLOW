@@ -17,6 +17,8 @@ const LoginPage = lazy(() => import('@/features/auth/pages/login-page'));
 const TwoFactorPage = lazy(() => import('@/features/auth/pages/two-factor-page'));
 const RegisterPage = lazy(() => import('@/features/auth/pages/register-page'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/forgot-password-page'));
+const CreateWorkspacePage = lazy(() => import('@/features/auth/pages/create-workspace-page'));
+const ResetPasswordPage = lazy(() => import('@/features/auth/pages/reset-password-page'));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/verify-email-page'));
 const BookingPage = lazy(() => import('@/features/booking/pages/booking-page'));
 const PortalLayout = lazy(() => import('@/features/customer-portal/components/portal-layout'));
@@ -72,7 +74,9 @@ export const router = createBrowserRouter([
       { path: '/login/verify', element: <TwoFactorPage /> },
       { path: '/register', element: <RegisterPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/verify-email', element: <VerifyEmailPage /> },
+      { path: '/welcome', element: <CreateWorkspacePage /> },
     ],
   },
   { path: '/book', element: <Navigate to="/book/aura-wellness" replace /> },

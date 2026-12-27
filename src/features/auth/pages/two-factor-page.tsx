@@ -26,7 +26,7 @@ export default function TwoFactorPage() {
     onSuccess: async () => {
       const home = await startSession();
       toast.success('Signed in successfully');
-      navigate(params.get('next') ?? home, { replace: true });
+      navigate(home === '/welcome' ? home : (params.get('next') ?? home), { replace: true });
     },
     onError: (err) => {
       toast.error(err.message);

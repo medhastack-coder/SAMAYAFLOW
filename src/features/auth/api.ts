@@ -2,18 +2,17 @@ import { api, post } from '@/services/api/client';
 import type { Role, Session, Workspace } from '@/types/domain';
 
 export interface RegisterInput {
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   password: string;
 }
 
 export interface WorkspaceInput {
   name: string;
-  slug: string;
   industry: string;
   timeZone: string;
-  teamSize: string;
+  currency: string;
+  locale: string;
 }
 
 /** The part of GET /me this app uses. The full shape is "Me" in the API contract. */
@@ -50,9 +49,10 @@ export const authApi = {
   login: (body: { email: string; password: string }) => post<{ data: { twoFactorRequired: boolean } }>('/auth/login', body).then((r) => r.data),
   verifyTwoFactor: (code: string) => post<void>('/auth/2fa', { code }),
   logout: () => post<void>('/auth/logout'),
-  // Not in the backend yet (Phase 1): these still answer from the mocks
-  register: (body: RegisterInput) => post<{ ok: true }>('/auth/register', body),
-  createWorkspace: (body: WorkspaceInput) => post<{ ok: true }>('/auth/workspace', body),
-  forgotPassword: (email: string) => post<{ ok: true }>('/auth/forgot', { email }),
-  resendVerification: () => post<{ ok: true }>('/auth/resend-verification'),
+  register: (body: RegisterInput) => post<unknown>('/auth/register', body),
+  verifyEmail: (token: string) => post<void>('/auth/verify-email', { token }),
+  resendVerification: (email: string) => post<unknown>('/auth/resend-verification', { email }),
+  forgotPassword: (email: string) => post<unknown>('/auth/forgot', { email }),
+  resetPassword: (body: { email: string; token: string; password: string }) => post<void>('/auth/reset', body),
+  createWorkspace: (body: WorkspaceInput) => post<{ data: Workspace }>('/workspaces', body).then((r) => r.data),
 };
