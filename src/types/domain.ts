@@ -221,7 +221,14 @@ export interface Workspace {
 export type Role = 'owner' | 'admin' | 'staff' | 'customer' | 'superadmin';
 
 export interface Session {
-  user: { id: string; name: string; email: string };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    twoFactorEnabled: boolean;
+    /** Set while an owner still has to turn two-factor on */
+    twoFactorRequiredBy: string | null;
+  };
   role: Role;
   /** Team member id when the user is a service provider */
   memberId?: string;

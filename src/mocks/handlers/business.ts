@@ -187,7 +187,7 @@ route('PATCH', '/team/:id', (req) => {
 
 route('POST', '/team/invitations', (req) => {
   requireRole(req, ...MANAGERS);
-  if (team.some((t) => t.email === req.body.email)) throw new HttpError(422, 'That person is already on the team.');
+  if (team.some((t) => t.email === req.body.email)) throw new HttpError(422, 'That person is already on your team.', { email: 'That person is already on your team.' });
   return { ok: true };
 });
 

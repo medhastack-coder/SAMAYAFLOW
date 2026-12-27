@@ -47,6 +47,12 @@ export const homePathFor = (role: Role) =>
 /** A new user has no workspace yet, and must create one first. */
 export const needsWorkspace = (session: Session) => !session.workspace && session.role !== 'superadmin';
 
+/** The server refuses an owner's workspace requests until two-factor is on. */
+export const twoFactorOverdue = (session: Session) => !!session.user.twoFactorRequiredBy && new Date(session.user.twoFactorRequiredBy) <= new Date();
+
+/** These come before any page the user was on their way to */
+export const afterSignIn = (home: string, next: string | null) => (home === '/welcome' || home === '/invite' ? home : (next ?? home));
+
 /** Call once the server has set the sign-in cookie. Loads the session and returns the right portal path. */
 export function useStartSession() {
   const qc = useQueryClient();
@@ -54,6 +60,7 @@ export function useStartSession() {
   return async () => {
     const session = await openSession(qc, null);
     setSignedIn(true);
+    if (useSessionStore.getState().inviteToken) return '/invite';
     return needsWorkspace(session) ? '/welcome' : homePathFor(session.role);
   };
 }
@@ -70,6 +77,21 @@ export function useCreateWorkspace() {
   });
 }
 
+export function useAcceptInvitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const workspace = await authApi.acceptInvitation(token);
+      const session = await openSession(qc, workspace.id);
+      useSessionStore.getState().setInviteToken(null);
+      qc.resetQueries({ predicate: (q) => q.queryKey[0] !== sessionKey[0] });
+      return { home: homePathFor(session.role), name: workspace.name };
+    },
+    // The page explains the problem itself
+    onError: () => {},
+  });
+}
+
 export function useLogout() {
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -79,7 +101,7 @@ export function useLogout() {
     onSuccess: () => {
       setSignedIn(false);
       qc.clear();
-      navigate('/login');
+      navigate(useSessionStore.getState().inviteToken ? '/invite' : '/login');
     },
     // The cookie is still valid, so do not pretend the user is signed out
     onError: (err) => toast.error(`Could not sign out. ${err.message}`),

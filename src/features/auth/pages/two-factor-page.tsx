@@ -5,9 +5,10 @@ import { motion, useAnimationControls } from 'motion/react';
 import { toast } from 'sonner';
 import { ArrowLeft, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { authApi } from '../api';
-import { useStartSession } from '../hooks';
+import { afterSignIn, useStartSession } from '../hooks';
 import { AuthHeading } from '../components/auth-heading';
 
 const LENGTH = 6;
@@ -17,6 +18,8 @@ export default function TwoFactorPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const startSession = useStartSession();
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState('');
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(''));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const shake = useAnimationControls();
@@ -26,7 +29,7 @@ export default function TwoFactorPage() {
     onSuccess: async () => {
       const home = await startSession();
       toast.success('Signed in successfully');
-      navigate(home === '/welcome' ? home : (params.get('next') ?? home), { replace: true });
+      navigate(afterSignIn(home, params.get('next')), { replace: true });
     },
     onError: (err) => {
       toast.error(err.message);
@@ -55,17 +58,21 @@ export default function TwoFactorPage() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (useRecovery) return recoveryCode.trim() ? verify.mutate({ recoveryCode: recoveryCode.trim() }) : toast.error('Enter a recovery code');
     if (digits.some((d) => !d)) {
       shake.start({ x: [0, -8, 8, -4, 4, 0], transition: { duration: 0.35 } });
       return toast.error('Enter all 6 digits');
     }
-    verify.mutate(digits.join(''));
+    verify.mutate({ code: digits.join('') });
   };
 
   return (
     <section>
-      <AuthHeading icon={ShieldCheck} title="Two-factor verification" subtitle="Enter the 6-digit code from your authenticator app" />
+      <AuthHeading icon={ShieldCheck} title="Two-factor verification" subtitle={useRecovery ? 'Enter one of the recovery codes you saved. Each works once.' : 'Enter the 6-digit code from your authenticator app'} />
       <form onSubmit={submit} className="mt-6 grid gap-4">
+        {useRecovery ? (
+          <Input autoFocus aria-label="Recovery code" autoComplete="off" placeholder="abcdef-ghjkmn" className="text-center font-mono" value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} />
+        ) : (
         <motion.div animate={shake} className="flex justify-center gap-2" onPaste={onPaste}>
           {digits.map((d, i) => (
             <motion.input
@@ -96,9 +103,13 @@ export default function TwoFactorPage() {
             />
           ))}
         </motion.div>
+        )}
         <Button type="submit" className="w-full" disabled={verify.isPending}>
           {verify.isPending && <LoaderCircle className="animate-spin" />}
           Verify
+        </Button>
+        <Button variant="ghost" className="w-full" onClick={() => setUseRecovery((r) => !r)}>
+          {useRecovery ? 'Use my authenticator app' : 'Use a recovery code'}
         </Button>
         <Button variant="ghost" className="w-full" asChild>
           <Link to="/login">

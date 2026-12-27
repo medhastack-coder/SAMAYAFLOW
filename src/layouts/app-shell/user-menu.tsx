@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { Link } from 'react-router';
+import { ChevronsUpDown, LogOut, ShieldCheck } from 'lucide-react';
 import { UserAvatar } from '@/components/user-avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useLogout, useSession } from '@/features/auth/hooks';
@@ -24,6 +25,12 @@ export function UserMenu({ children }: { children?: ReactNode }) {
       <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
         {children}
         {children && <DropdownMenuSeparator />}
+        <DropdownMenuItem asChild>
+          <Link to="/account/security">
+            <ShieldCheck />
+            Account security
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => logout.mutate()}>
           <LogOut />
           Log out

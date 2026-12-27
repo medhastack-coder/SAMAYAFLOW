@@ -13,12 +13,14 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
   superadmin: [P.platformView, P.platformWorkspaces, P.platformPlans, P.platformSystem],
 };
 
-const USERS: Record<Exclude<Role, 'customer'>, Session['user']> = {
+const USERS: Record<Exclude<Role, 'customer'>, Pick<Session['user'], 'id' | 'name' | 'email'>> = {
   owner: { id: 'u1', name: 'Alex Morgan', email: 'alex@aurawellness.com' },
   admin: { id: 'u2', name: 'Sam Rivera', email: 'sam@aurawellness.com' },
   staff: { id: 'u3', name: team[0].name, email: team[0].email },
   superadmin: { id: 'u0', name: 'Platform Admin', email: 'superadmin@slotra.app' },
 };
+
+let twoFactorOn = true;
 
 /** The account waiting for its two-factor code */
 let pending: Role | null = null;
@@ -54,7 +56,7 @@ route('POST', '/auth/login', ({ body }) => {
 
 route('POST', '/auth/2fa', ({ body }) => {
   if (!pending) throw new HttpError(401, 'Please sign in again.');
-  if (!/^\d{6}$/.test(body.code ?? '')) throw new HttpError(422, 'Enter the 6-digit code from your authenticator app.');
+  if (!body.recoveryCode && !/^\d{6}$/.test(body.code ?? '')) throw new HttpError(422, 'Enter the 6-digit code from your authenticator app.');
   if (body.code === '000000') throw new HttpError(401, 'That code is not correct.');
   mockCookie.set(pending);
   pending = null;
@@ -87,7 +89,7 @@ route('GET', '/me', (req): MeResponse => {
   if (!workspace) throw new HttpError(404, 'We could not find that.');
   return {
     data: {
-      user: USERS[role],
+      user: { ...USERS[role], twoFactorEnabled: twoFactorOn, twoFactorRequiredBy: null },
       workspace,
       workspaces,
       roles: role === 'superadmin' ? [] : [role],
@@ -96,3 +98,29 @@ route('GET', '/me', (req): MeResponse => {
     },
   };
 });
+
+// ---------- Own account ----------
+const checkPassword = ({ body }: MockRequest) => {
+  if (String(body.currentPassword ?? '').length < 8) throw new HttpError(422, 'The password is incorrect.', { currentPassword: 'The password is incorrect.' });
+};
+const recoveryCodes = () => ({ data: { recoveryCodes: Array.from({ length: 10 }, () => crypto.randomUUID().slice(0, 13).replace(/^(.{6})(..)-/, '$1-$2')) } });
+
+route('PUT', '/me/password', checkPassword);
+route('POST', '/me/2fa', (req) => {
+  checkPassword(req);
+  const secret = 'DEMODEMODEMODEMODEMODEMODEMODEMO';
+  return { data: { secret, otpauthUrl: `otpauth://totp/Slotra:demo?secret=${secret}&issuer=Slotra` } };
+});
+route('POST', '/me/2fa/confirm', () => {
+  twoFactorOn = true;
+  return recoveryCodes();
+});
+route('POST', '/me/2fa/recovery-codes', (req) => {
+  checkPassword(req);
+  return recoveryCodes();
+});
+route('POST', '/me/2fa/disable', (req) => {
+  checkPassword(req);
+  twoFactorOn = false;
+});
+route('POST', '/invitations/accept', () => ({ data: workspaces[0] }));

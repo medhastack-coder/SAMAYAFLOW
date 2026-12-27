@@ -23,6 +23,8 @@ export function useInvite() {
     onSuccess: (_r, vars) => {
       toast.success(`Invitation sent to ${vars.email}`);
     },
+    // The form shows the message beside its field
+    onError: () => {},
   });
 }
 

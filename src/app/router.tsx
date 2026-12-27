@@ -4,7 +4,7 @@ import { MODULES } from '@/modules/registry';
 import { useModules } from '@/modules/use-modules';
 import type { ModuleDefinition, Portal } from '@/modules/types';
 import { PageSkeleton } from '@/components/query-state';
-import { FullScreenLoader, NoAccess, RequirePortal } from './guards';
+import { FullScreenLoader, NoAccess, RequirePortal, RequireSignIn } from './guards';
 
 const MarketingLayout = lazy(() => import('@/layouts/marketing-layout'));
 const AuthLayout = lazy(() => import('@/layouts/auth-layout'));
@@ -19,6 +19,8 @@ const RegisterPage = lazy(() => import('@/features/auth/pages/register-page'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/forgot-password-page'));
 const CreateWorkspacePage = lazy(() => import('@/features/auth/pages/create-workspace-page'));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/reset-password-page'));
+const InvitePage = lazy(() => import('@/features/auth/pages/invite-page'));
+const SecurityPage = lazy(() => import('@/features/account/pages/security-page'));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/verify-email-page'));
 const BookingPage = lazy(() => import('@/features/booking/pages/booking-page'));
 const PortalLayout = lazy(() => import('@/features/customer-portal/components/portal-layout'));
@@ -77,8 +79,10 @@ export const router = createBrowserRouter([
       { path: '/reset-password', element: <ResetPasswordPage /> },
       { path: '/verify-email', element: <VerifyEmailPage /> },
       { path: '/welcome', element: <CreateWorkspacePage /> },
+      { path: '/invite', element: <InvitePage /> },
     ],
   },
+  { path: '/account/security', element: <RequireSignIn>{page(SecurityPage)}</RequireSignIn> },
   { path: '/book', element: <Navigate to="/book/aura-wellness" replace /> },
   { path: '/book/:slug', element: page(BookingPage) },
   {

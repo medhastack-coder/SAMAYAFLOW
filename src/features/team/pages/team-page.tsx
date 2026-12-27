@@ -17,6 +17,7 @@ import { QueryState } from '@/components/query-state';
 import { SelectableCard } from '@/components/selectable-card';
 import { UserAvatar } from '@/components/user-avatar';
 import { StaggerGroup, StaggerItem } from '@/components/motion/reveal';
+import { showServerErrors } from '@/features/auth/form-errors';
 import { useServices } from '@/features/services/hooks';
 import { useAssignmentMode, useInvite, useSetAccepting, useSetAssignmentMode, useTeam } from '../hooks';
 import type { AssignmentMode } from '../api';
@@ -28,17 +29,18 @@ const MODES: { value: AssignmentMode; title: string; text: string }[] = [
   { value: 'manual', title: 'Manual', text: 'Bookings arrive unassigned and you assign them.' },
 ];
 
-const inviteSchema = z.object({ email: z.email('Enter a valid email'), role: z.enum(['Admin', 'Employee']) });
+const inviteSchema = z.object({ email: z.email('Enter a valid email'), role: z.enum(['admin', 'staff']) });
 
 function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const invite = useInvite();
-  const form = useForm({ resolver: zodResolver(inviteSchema), defaultValues: { email: '', role: 'Employee' as const } });
+  const form = useForm({ resolver: zodResolver(inviteSchema), defaultValues: { email: '', role: 'staff' as const } });
   const submit = form.handleSubmit((v) =>
     invite.mutate(v, {
       onSuccess: () => {
         form.reset();
         onOpenChange(false);
       },
+      onError: (err) => showServerErrors(err, ['email'], form.setError),
     }),
   );
   return (
@@ -47,7 +49,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>Invite a team member</DialogTitle>
-            <DialogDescription>They'll get an email to set up their account.</DialogDescription>
+            <DialogDescription>They'll get an email with a link that works for 7 days.</DialogDescription>
           </DialogHeader>
           <div className="mt-5 space-y-4">
             <Field label="Email" htmlFor="invite-email" error={form.formState.errors.email?.message}>
@@ -55,8 +57,8 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             </Field>
             <Field label="Role" htmlFor="invite-role" hint="Admins manage the workspace; employees see their own schedule.">
               <NativeSelect id="invite-role" {...form.register('role')}>
-                <option value="Employee">Employee</option>
-                <option value="Admin">Admin</option>
+                <option value="staff">Employee</option>
+                <option value="admin">Admin</option>
               </NativeSelect>
             </Field>
           </div>

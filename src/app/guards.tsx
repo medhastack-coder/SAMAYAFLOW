@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { LoaderCircle, ShieldX } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useSession, homePathFor, needsWorkspace } from '@/features/auth/hooks';
+import { useSession, homePathFor, needsWorkspace, twoFactorOverdue } from '@/features/auth/hooks';
 import { useSessionStore } from '@/stores/session-store';
 import { ErrorState } from '@/components/query-state';
 import type { Portal } from '@/modules/types';
@@ -44,8 +44,16 @@ export function RequirePortal({ portal, children }: { portal: Portal; children: 
     );
   }
   if (needsWorkspace(session.data)) return <Navigate to="/welcome" replace />;
+  if (twoFactorOverdue(session.data)) return <Navigate to="/account/security" replace />;
   if (!PORTAL_ROLES[portal].includes(session.data.role)) return <Navigate to={homePathFor(session.data.role)} replace />;
   return <>{children}</>;
+}
+
+/** For pages about the person rather than a workspace. */
+export function RequireSignIn({ children }: { children: ReactNode }) {
+  const signedIn = useSessionStore((s) => s.signedIn);
+  const { pathname } = useLocation();
+  return signedIn ? <>{children}</> : <Navigate to={`/login?next=${encodeURIComponent(pathname)}`} replace />;
 }
 
 export function NoAccess() {

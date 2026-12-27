@@ -46,13 +46,14 @@ export const authApi = {
       permissions: data.permissions,
     };
   },
-  login: (body: { email: string; password: string }) => post<{ data: { twoFactorRequired: boolean } }>('/auth/login', body).then((r) => r.data),
-  verifyTwoFactor: (code: string) => post<void>('/auth/2fa', { code }),
+  login: (body: { email: string; password: string; remember: boolean }) => post<{ data: { twoFactorRequired: boolean } }>('/auth/login', body).then((r) => r.data),
+  verifyTwoFactor: (body: { code: string } | { recoveryCode: string }) => post<void>('/auth/2fa', body),
   logout: () => post<void>('/auth/logout'),
   register: (body: RegisterInput) => post<unknown>('/auth/register', body),
   verifyEmail: (token: string) => post<void>('/auth/verify-email', { token }),
   resendVerification: (email: string) => post<unknown>('/auth/resend-verification', { email }),
   forgotPassword: (email: string) => post<unknown>('/auth/forgot', { email }),
   resetPassword: (body: { email: string; token: string; password: string }) => post<void>('/auth/reset', body),
+  acceptInvitation: (token: string) => post<{ data: Workspace }>('/invitations/accept', { token }).then((r) => r.data),
   createWorkspace: (body: WorkspaceInput) => post<{ data: Workspace }>('/workspaces', body).then((r) => r.data),
 };

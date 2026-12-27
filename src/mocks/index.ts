@@ -2,7 +2,7 @@ import axios, { type AxiosAdapter } from 'axios';
 import type { MeResponse } from '@/features/auth/api';
 import { api } from '@/services/api/client';
 
-/** Addresses the real backend already answers. A final * matches the rest, for example "/auth/*,/me,/workspaces" */
+/** Addresses the real backend already answers. A final * matches the rest, for example "/auth/*,/me,/me/*,/workspaces,/invitations/*,/team/invitations" */
 const LIVE = String(import.meta.env.VITE_LIVE_API ?? '')
   .split(',')
   .map((path) => path.trim())
