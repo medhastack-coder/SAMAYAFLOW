@@ -12,6 +12,7 @@ export const P = {
   availabilityManage: 'availability.manage',
   teamManage: 'team.manage',
   customersView: 'customers.view',
+  customersManage: 'customers.manage',
   customersExport: 'customers.export',
   formsManage: 'forms.manage',
   pagesManage: 'pages.manage',

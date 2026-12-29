@@ -2,13 +2,13 @@ import { useSearchParams } from 'react-router';
 import { Building2 } from 'lucide-react';
 import { NativeSelect } from '@/components/ui/input';
 import { PageHeader } from '@/components/page-header';
-import { useTeam } from '@/features/team/hooks';
+import { useProviders } from '@/features/team/hooks';
 import { AvailabilityEditor } from '../components/availability-editor';
 
 export default function AvailabilityPage() {
   const [params, setParams] = useSearchParams();
-  const memberId = params.get('member') ?? 'studio';
-  const team = useTeam();
+  const scope = params.get('member') ?? 'workspace';
+  const team = useProviders();
 
   return (
     <>
@@ -18,8 +18,8 @@ export default function AvailabilityPage() {
         actions={
           <div className="flex items-center gap-2">
             <Building2 className="size-4 text-muted-foreground" />
-            <NativeSelect value={memberId} onChange={(e) => setParams(e.target.value === 'studio' ? {} : { member: e.target.value }, { replace: true })} className="w-56" aria-label="Schedule">
-              <option value="studio">Business hours</option>
+            <NativeSelect value={scope} onChange={(e) => setParams(e.target.value === 'workspace' ? {} : { member: e.target.value }, { replace: true })} className="w-56" aria-label="Schedule">
+              <option value="workspace">Business hours</option>
               {team.data?.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
@@ -29,7 +29,7 @@ export default function AvailabilityPage() {
           </div>
         }
       />
-      <AvailabilityEditor memberId={memberId} />
+      <AvailabilityEditor scope={scope} />
     </>
   );
 }

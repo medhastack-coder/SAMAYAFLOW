@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/misc';
 import { ErrorState } from '@/components/query-state';
 import { UserAvatar } from '@/components/user-avatar';
 import { useBookings } from '@/features/bookings/hooks';
-import { useTeam } from '@/features/team/hooks';
+import { useProviders } from '@/features/team/hooks';
 import { useUiStore } from '@/stores/ui-store';
 import { addDays, startOfDay, startOfWeek, toDateKey } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,7 @@ export function BookingCalendar({ showProviders = true }: { showProviders?: bool
     return d ? new Date(`${d}T00:00:00`) : startOfDay(new Date());
   }, [params]);
   const providerIds = params.get('providers')?.split(',').filter(Boolean) ?? [];
-  const team = useTeam(showProviders);
+  const team = useProviders(showProviders);
   const openBooking = useUiStore((s) => s.openBooking);
 
   const { start, end } = rangeFor(view, anchor);

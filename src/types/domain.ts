@@ -28,6 +28,12 @@ export type IconKey =
 
 export type BookingStatus = 'confirmed' | 'pending' | 'completed' | 'cancelled' | 'noshow' | 'rejected';
 export type PaymentStatus = 'paid' | 'unpaid' | 'refunded' | 'free';
+/** Whole minor units, such as paise or cents */
+export interface Money {
+  amount: number;
+  currency: string;
+}
+
 export type ServiceType = 'one' | 'group';
 export type Weekday = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 
@@ -55,11 +61,6 @@ export interface Service {
   requiresApproval?: boolean;
   allowReschedule?: boolean;
 }
-
-export type ServiceInput = Pick<
-  Service,
-  'name' | 'description' | 'duration' | 'price' | 'type' | 'location' | 'color' | 'bufferBefore' | 'bufferAfter' | 'minNoticeHours' | 'requiresApproval' | 'allowReschedule'
->;
 
 export interface TeamMember {
   id: string;
@@ -171,22 +172,6 @@ export interface AppNotification {
   time: string;
 }
 
-export type WeeklySchedule = Record<Weekday, [string, string][]>;
-
-export interface DateOverride {
-  id: string;
-  date: string;
-  label: string;
-  hours: string;
-}
-
-export interface Availability {
-  memberId: string | 'studio';
-  timeZone: string;
-  week: WeeklySchedule;
-  overrides: DateOverride[];
-}
-
 export type FormFieldType =
   | 'text'
   | 'long-text'
@@ -212,6 +197,8 @@ export interface Workspace {
   id: string;
   name: string;
   slug: string;
+  currency: string;
+  timeZone: string;
   /** Demo data only, until plans arrive with the first release */
   plan?: 'Starter' | 'Pro' | 'Teams';
   icon?: 'flower' | 'scissors' | 'briefcase';

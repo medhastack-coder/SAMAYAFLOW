@@ -9,8 +9,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from '@/components/ui/field';
 import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { useCustomers } from '@/features/customers/hooks';
+import { defaultDuration } from '@/features/services/api';
 import { useServices } from '@/features/services/hooks';
-import { useTeam } from '@/features/team/hooks';
+import { useProviders } from '@/features/team/hooks';
 import { toDateKey } from '@/lib/format';
 import { useUiStore } from '@/stores/ui-store';
 import { useCreateBooking } from '../hooks';
@@ -34,13 +35,13 @@ export function NewBookingDialog() {
   const open = useUiStore((s) => s.newBookingOpen);
   const setOpen = useUiStore((s) => s.setNewBookingOpen);
   const services = useServices();
-  const team = useTeam();
-  const customers = useCustomers({}, open);
+  const team = useProviders();
+  const customers = useCustomers({ perPage: 100 }, open);
   const create = useCreateBooking();
 
   const { register, handleSubmit, control, setValue, reset, formState } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: defaults() });
   const serviceId = useWatch({ control, name: 'serviceId' });
-  const eligible = team.data?.filter((t) => t.services.includes(serviceId)) ?? [];
+  const eligible = team.data?.filter((t) => t.serviceIds.includes(serviceId)) ?? [];
 
   // Default to the first service, then keep the provider valid for the chosen service
   useEffect(() => {
@@ -75,14 +76,14 @@ export function NewBookingDialog() {
           <Field label="Customer" htmlFor="nb-customer" error={e.customerName?.message} className="col-span-2">
             <Input id="nb-customer" list="nb-customers" placeholder="Search or type a new name" aria-invalid={!!e.customerName} {...register('customerName')} />
             <datalist id="nb-customers">
-              {customers.data?.map((c) => <option key={c.id} value={c.name} />)}
+              {customers.data?.data.map((c) => <option key={c.id} value={c.name} />)}
             </datalist>
           </Field>
           <Field label="Service" htmlFor="nb-service" className="col-span-2">
             <NativeSelect id="nb-service" {...register('serviceId')}>
               {services.data?.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} · {s.duration} min
+                  {s.name} · {defaultDuration(s).minutes} min
                 </option>
               ))}
             </NativeSelect>

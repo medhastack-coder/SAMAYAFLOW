@@ -6,8 +6,8 @@ import { team, workspaces } from '../db';
 import { HttpError, mockCookie, route, type MockRequest } from '../router';
 
 const ROLE_PERMISSIONS: Record<Role, string[]> = {
-  owner: [P.dashboardView, P.calendarView, P.bookingsView, P.bookingsManage, P.servicesManage, P.availabilityManage, P.teamManage, P.customersView, P.customersExport, P.formsManage, P.pagesManage, P.paymentsManage, P.automationManage, P.analyticsView, P.integrationsManage, P.settingsManage],
-  admin: [P.dashboardView, P.calendarView, P.bookingsView, P.bookingsManage, P.servicesManage, P.availabilityManage, P.teamManage, P.customersView, P.formsManage, P.pagesManage, P.analyticsView],
+  owner: [P.dashboardView, P.calendarView, P.bookingsView, P.bookingsManage, P.servicesManage, P.availabilityManage, P.teamManage, P.customersView, P.customersManage, P.customersExport, P.formsManage, P.pagesManage, P.paymentsManage, P.automationManage, P.analyticsView, P.integrationsManage, P.settingsManage],
+  admin: [P.dashboardView, P.calendarView, P.bookingsView, P.bookingsManage, P.servicesManage, P.availabilityManage, P.teamManage, P.customersView, P.customersManage, P.formsManage, P.pagesManage, P.analyticsView],
   staff: [P.scheduleOwn, P.availabilityOwn, P.customersAssigned],
   customer: [],
   superadmin: [P.platformView, P.platformWorkspaces, P.platformPlans, P.platformSystem],
@@ -72,7 +72,7 @@ route('POST', '/auth/register', ({ body }) => {
 
 route('POST', '/workspaces', (req) => {
   requireRole(req, 'owner', 'admin', 'staff');
-  const workspace = { id: `w${workspaces.length + 1}`, name: String(req.body.name), slug: slugify(String(req.body.name)), icon: 'briefcase' as const };
+  const workspace = { id: `w${workspaces.length + 1}`, name: String(req.body.name), slug: slugify(String(req.body.name)), currency: String(req.body.currency), timeZone: String(req.body.timeZone), icon: 'briefcase' as const };
   workspaces.push(workspace);
   return { data: workspace };
 });

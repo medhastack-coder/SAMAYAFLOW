@@ -22,7 +22,7 @@ export function CommandPalette({ modules }: { modules: ModuleDefinition[] }) {
   const [q, setQ] = useState('');
   const term = useDebouncedValue(q.trim());
 
-  const customers = useCustomers({ q: term }, open && term.length > 1);
+  const customers = useCustomers({ q: term, perPage: 4 }, open && term.length > 1);
   const bookings = useBookings({ tab: 'all', q: term, perPage: 4 }, open && term.length > 1);
   const pages = modules.filter((m) => m.label.toLowerCase().includes(q.toLowerCase()));
 
@@ -52,9 +52,9 @@ export function CommandPalette({ modules }: { modules: ModuleDefinition[] }) {
                 ))}
               </CommandGroup>
             )}
-            {term.length > 1 && !!customers.data?.length && (
+            {term.length > 1 && !!customers.data?.data.length && (
               <CommandGroup heading="Customers">
-                {customers.data.slice(0, 4).map((c) => (
+                {customers.data.data.map((c) => (
                   <CommandItem key={c.id} value={`customer-${c.id}`} onSelect={() => run(() => openCustomer(c.id))}>
                     <User />
                     {c.name}

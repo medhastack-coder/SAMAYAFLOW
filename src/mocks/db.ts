@@ -5,7 +5,6 @@
  */
 import type {
   AppNotification,
-  Availability,
   Booking,
   BookingStatus,
   Customer,
@@ -19,12 +18,15 @@ import type {
   Workflow,
   Workspace,
 } from '@/types/domain';
+import type { AvailabilityDto } from '@/features/availability/api';
+import type { Location, ServiceInput } from '@/features/services/api';
+import type { Person } from '@/features/team/api';
 import { addDays, startOfWeek } from '@/lib/format';
 
 export const workspaces: Workspace[] = [
-  { id: 'w1', name: 'Aura Wellness Studio', slug: 'aura-wellness', plan: 'Pro', icon: 'flower' },
-  { id: 'w2', name: 'Glow Beauty Bar', slug: 'glow-beauty', plan: 'Starter', icon: 'scissors' },
-  { id: 'w3', name: 'Morgan Consulting', slug: 'morgan-consulting', plan: 'Teams', icon: 'briefcase' },
+  { id: 'w1', name: 'Aura Wellness Studio', slug: 'aura-wellness', currency: 'USD', timeZone: 'America/Los_Angeles', plan: 'Pro', icon: 'flower' },
+  { id: 'w2', name: 'Glow Beauty Bar', slug: 'glow-beauty', currency: 'USD', timeZone: 'America/Los_Angeles', plan: 'Starter', icon: 'scissors' },
+  { id: 'w3', name: 'Morgan Consulting', slug: 'morgan-consulting', currency: 'USD', timeZone: 'America/Los_Angeles', plan: 'Teams', icon: 'briefcase' },
 ];
 
 export const services: Service[] = [
@@ -180,31 +182,40 @@ export const notifications: AppNotification[] = [
   { id: 'n5', kind: 'member', title: 'Noah Kim', detail: 'accepted your workspace invite', time: 'Yesterday' },
 ];
 
-const defaultWeek = (): Availability['week'] => ({
-  Monday: [['09:00', '13:00'], ['14:00', '20:00']],
-  Tuesday: [['09:00', '20:00']],
-  Wednesday: [['09:00', '20:00']],
-  Thursday: [['09:00', '13:00'], ['14:00', '20:00']],
-  Friday: [['09:00', '18:00']],
-  Saturday: [['10:00', '16:00']],
-  Sunday: [],
-});
+const WEEK: [number, string, string][] = [
+  [1, '09:00', '13:00'],
+  [1, '14:00', '20:00'],
+  [2, '09:00', '20:00'],
+  [3, '09:00', '20:00'],
+  [4, '09:00', '13:00'],
+  [4, '14:00', '20:00'],
+  [5, '09:00', '18:00'],
+  [6, '10:00', '16:00'],
+];
 
-export const availability: Record<string, Availability> = Object.fromEntries(
-  ['studio', ...team.map((t) => t.id)].map((id) => [
-    id,
-    {
-      memberId: id,
-      timeZone: 'America/Los_Angeles',
-      week: defaultWeek(),
-      overrides: [
-        { id: 'o1', date: 'Dec 24, 2026', label: 'Christmas Eve', hours: '10:00 – 14:00' },
-        { id: 'o2', date: 'Dec 25, 2026', label: 'Christmas Day', hours: 'Closed' },
-        { id: 'o3', date: 'Jan 1, 2027', label: "New Year's Day", hours: 'Closed' },
-      ],
-    },
-  ]),
-);
+/** By provider id. Providers without an entry follow 'workspace'. */
+export const availability: Record<string, AvailabilityDto> = {
+  workspace: {
+    timeZone: 'America/Los_Angeles',
+    usesWorkspaceSchedule: true,
+    rules: WEEK.map(([weekday, start, end]) => ({ weekday, start, end, locationId: null })),
+    overrides: [
+      { date: `${new Date().getFullYear()}-12-24`, label: 'Christmas Eve', type: 'custom_hours', start: '10:00', end: '14:00' },
+      { date: `${new Date().getFullYear()}-12-25`, label: 'Christmas Day', type: 'unavailable', start: null, end: null },
+      { date: `${new Date().getFullYear() + 1}-01-01`, label: "New Year's Day", type: 'unavailable', start: null, end: null },
+    ],
+  },
+};
+
+export const locations: Location[] = [{ id: 'l1', name: 'Harbor Street studio', address: '221 Harbor St, San Francisco, CA 94105', timeZone: 'America/Los_Angeles', archived: false }];
+
+/** Details the API contract has and the older demo records above do not, by record id */
+export const serviceDetails: Record<string, Partial<ServiceInput> & { archived?: boolean }> = {};
+export const personDetails: Record<string, Partial<Person> & { archived?: boolean }> = { p1: { phone: '+14155550101' }, p2: { phone: '+14155550102' } };
+/** Members who take no bookings, and open invitations */
+export const otherPeople: Person[] = [
+  { id: 'm1', name: 'Alex Morgan', title: null, email: 'alex@aurawellness.com', phone: null, acceptingBookings: false, maxBookingsPerDay: null, serviceIds: [], locationIds: [], role: 'owner', membershipStatus: 'active', isProvider: false },
+];
 
 export const intakeForm: FormField[] = [
   { id: 'f1', label: 'Full name', type: 'text', required: true, locked: true },

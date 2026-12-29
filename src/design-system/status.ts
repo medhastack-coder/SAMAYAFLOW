@@ -5,6 +5,7 @@ export const STATUS_STYLES = {
   succeeded: { label: 'Succeeded', dot: 'bg-success' },
   paid: { label: 'Paid', dot: 'bg-success' },
   pending: { label: 'Pending', dot: 'bg-warning' },
+  invited: { label: 'Invited', dot: 'bg-warning' },
   trial: { label: 'Trial', dot: 'bg-warning' },
   unpaid: { label: 'Unpaid', dot: 'bg-warning' },
   degraded: { label: 'Degraded', dot: 'bg-warning' },

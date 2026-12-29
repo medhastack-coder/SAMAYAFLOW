@@ -12,7 +12,7 @@ import { Timeline } from '@/components/timeline';
 import { UserAvatar } from '@/components/user-avatar';
 import { ErrorState } from '@/components/query-state';
 import { useSession } from '@/features/auth/hooks';
-import { useTeam } from '@/features/team/hooks';
+import { useProviders } from '@/features/team/hooks';
 import { formatDate, formatRange, formatTime } from '@/lib/format';
 import { stagger, fadeUp } from '@/design-system/motion';
 import { useUiStore } from '@/stores/ui-store';
@@ -60,10 +60,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Details({ b, staffOnly }: { b: Booking; staffOnly: boolean }) {
   const openCustomer = useUiStore((s) => s.openCustomer);
-  const team = useTeam();
+  const team = useProviders();
   const update = useUpdateBooking();
   const [note, setNote] = useState(b.notes);
-  const eligible = team.data?.filter((t) => t.services.includes(b.service.id)) ?? [];
+  const eligible = team.data?.filter((t) => t.serviceIds.includes(b.service.id)) ?? [];
 
   return (
     <motion.div variants={stagger(0.05)} initial="hidden" animate="show">

@@ -63,7 +63,7 @@ export const mockAdapter: AxiosAdapter = async (config) => {
   const auth = String(config.headers?.Authorization ?? '');
   const req: MockRequest = {
     params: found?.params ?? {},
-    query: Object.fromEntries(Object.entries(config.params ?? {}).map(([k, v]) => [k, String(v)])),
+    query: Object.fromEntries(Object.entries(config.params ?? {}).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)])),
     body: typeof config.data === 'string' && config.data ? JSON.parse(config.data) : (config.data ?? {}),
     token: auth.startsWith('Bearer ') ? auth.slice(7) : mockCookie.get() && `mock.${mockCookie.get()}`,
     workspaceId: config.headers?.['X-Workspace-Id'] ? String(config.headers['X-Workspace-Id']) : null,

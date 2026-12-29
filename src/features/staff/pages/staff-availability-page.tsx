@@ -1,3 +1,5 @@
+import { CalendarOff } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { PageSkeleton } from '@/components/query-state';
 import { useSession } from '@/features/auth/hooks';
@@ -9,7 +11,7 @@ export default function StaffAvailabilityPage() {
   return (
     <>
       <PageHeader title="My availability" description="When customers can book you." />
-      {memberId ? <AvailabilityEditor memberId={memberId} /> : <PageSkeleton />}
+      {session.isPending ? <PageSkeleton /> : memberId ? <AvailabilityEditor scope={memberId} /> : <EmptyState icon={CalendarOff}>You do not take bookings in this workspace. Ask your manager to turn that on.</EmptyState>}
     </>
   );
 }

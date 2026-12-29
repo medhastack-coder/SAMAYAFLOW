@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input, NativeSelect } from '@/components/ui/input';
 import { SelectableCard } from '@/components/selectable-card';
-import { currentZoneName, detectedTimeZone } from '@/lib/format';
+import { detectedTimeZone, timeZones } from '@/lib/format';
 import { useSessionStore } from '@/stores/session-store';
 import { useCreateWorkspace } from '../hooks';
 import { workspaceSchema, type WorkspaceValues } from '../schemas';
@@ -27,11 +27,7 @@ const INDUSTRIES = [
   [Shapes, 'other', 'Other'],
 ] as const;
 
-const zones = () => {
-  const tz = detectedTimeZone();
-  const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone').map(currentZoneName) : [tz, 'UTC'];
-  return all.includes(tz) ? all : [tz, ...all];
-};
+const zones = () => timeZones(detectedTimeZone());
 
 export default function CreateWorkspacePage() {
   const navigate = useNavigate();
