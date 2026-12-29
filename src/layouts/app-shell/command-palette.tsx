@@ -4,6 +4,7 @@ import { CalendarCheck, User } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { customerName } from '@/features/bookings/api';
 import { useBookings } from '@/features/bookings/hooks';
 import { useCustomers } from '@/features/customers/hooks';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -68,9 +69,9 @@ export function CommandPalette({ modules }: { modules: ModuleDefinition[] }) {
                   <CommandItem key={b.id} value={`booking-${b.id}`} onSelect={() => run(() => openBooking(b.id))}>
                     <CalendarCheck />
                     <span className="flex-1">
-                      {b.id} · {b.service.name}
+                      {customerName(b)} · {b.service.name}
                     </span>
-                    <span className="text-xs text-muted-foreground">{formatDate(b.start)}</span>
+                    <span className="text-xs text-muted-foreground">{formatDate(b.startAt)}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>

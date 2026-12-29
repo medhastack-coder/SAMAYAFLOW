@@ -1,4 +1,4 @@
-import type { Booking } from '@/types/domain';
+import type { Booking } from '@/features/bookings/api';
 
 export interface PlacedBooking {
   booking: Booking;
@@ -12,7 +12,7 @@ export interface PlacedBooking {
  * overlapping cluster shares the cluster's lane count.
  */
 export function placeBookings(list: Booking[]): PlacedBooking[] {
-  const sorted = [...list].sort((a, b) => a.start.localeCompare(b.start) || b.end.localeCompare(a.end));
+  const sorted = [...list].sort((a, b) => a.startAt.localeCompare(b.startAt) || b.endAt.localeCompare(a.endAt));
   const out: PlacedBooking[] = [];
   let cluster: PlacedBooking[] = [];
   let laneEnds: string[] = [];
@@ -26,12 +26,12 @@ export function placeBookings(list: Booking[]): PlacedBooking[] {
   };
 
   for (const booking of sorted) {
-    if (cluster.length && booking.start >= clusterEnd) flush();
-    let lane = laneEnds.findIndex((end) => end <= booking.start);
-    if (lane < 0) lane = laneEnds.push(booking.end) - 1;
-    else laneEnds[lane] = booking.end;
+    if (cluster.length && booking.startAt >= clusterEnd) flush();
+    let lane = laneEnds.findIndex((end) => end <= booking.startAt);
+    if (lane < 0) lane = laneEnds.push(booking.endAt) - 1;
+    else laneEnds[lane] = booking.endAt;
     cluster.push({ booking, lane, lanes: 1 });
-    clusterEnd = cluster.length === 1 || booking.end > clusterEnd ? booking.end : clusterEnd;
+    clusterEnd = cluster.length === 1 || booking.endAt > clusterEnd ? booking.endAt : clusterEnd;
   }
   flush();
   return out;

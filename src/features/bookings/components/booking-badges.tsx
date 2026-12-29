@@ -1,9 +1,11 @@
 import { StatusBadge } from '@/components/status-badge';
-import { money } from '@/lib/format';
-import type { Booking } from '@/types/domain';
+import { formatMoney } from '@/lib/format';
+import type { Booking } from '../api';
+import { STATUS_STYLES } from '@/design-system/status';
 
-export function PaymentBadge({ booking }: { booking: Pick<Booking, 'paid' | 'amount'> }) {
-  return <StatusBadge status={booking.paid} label={booking.paid === 'free' ? 'Free' : `${money(booking.amount)} · ${booking.paid}`} />;
+export function PaymentBadge({ booking: b }: { booking: Pick<Booking, 'paymentStatus' | 'price'> }) {
+  const label = STATUS_STYLES[b.paymentStatus].label;
+  return <StatusBadge status={b.paymentStatus} label={b.paymentStatus === 'free' ? label : `${formatMoney(b.price)} · ${label}`} />;
 }
 
 export function ServiceDot({ color }: { color: string }) {

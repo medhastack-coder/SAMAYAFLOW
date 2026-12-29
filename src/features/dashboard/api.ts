@@ -1,26 +1,20 @@
 import { get } from '@/services/api/client';
-import type { Booking, BookingStatus } from '@/types/domain';
+import type { Booking } from '@/features/bookings/api';
+import type { BookingStatus } from '@/types/domain';
 
+/** Counts cover the current calendar month in the workspace's time zone */
 export interface DashboardSummary {
-  totalBookings: number;
-  revenue: number;
-  newCustomers: number;
-  noShowRate: number;
-  pending: number;
-  statusCounts: Record<BookingStatus, number>;
   today: Booking[];
   upcoming: Booking[];
-  team: { id: string; name: string; utilization: number }[];
-}
-
-export type RevenueRange = '12w' | '6m' | '1y';
-export interface RevenuePoint {
-  label: string;
-  revenue: number;
-  bookings: number;
+  statusCounts: Partial<Record<BookingStatus, number>>;
+  newCustomers: number;
+  /** From 0 to 1, or null before any visit is completed or missed */
+  noShowRate: number | null;
+  /** YYYY-MM-DD */
+  periodStart: string;
+  periodEnd: string;
 }
 
 export const dashboardApi = {
-  summary: () => get<DashboardSummary>('/dashboard/summary'),
-  revenue: (range: RevenueRange) => get<RevenuePoint[]>('/analytics/revenue', { range }),
+  summary: () => get<{ data: DashboardSummary }>('/dashboard/summary').then((r) => r.data),
 };

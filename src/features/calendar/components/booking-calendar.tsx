@@ -49,7 +49,7 @@ export function BookingCalendar({ showProviders = true }: { showProviders?: bool
   const openBooking = useUiStore((s) => s.openBooking);
 
   const { start, end } = rangeFor(view, anchor);
-  const query = useBookings({ tab: 'all', from: start.toISOString(), to: end.toISOString(), providerIds: providerIds.join(',') || undefined, perPage: 500 });
+  const query = useBookings({ tab: 'all', from: start.toISOString(), to: end.toISOString(), providerIds, perPage: 500 });
 
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);

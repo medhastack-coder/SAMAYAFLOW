@@ -21,19 +21,19 @@ import { CustomerDialog } from './customer-dialog';
 
 function History({ customerId }: { customerId: string }) {
   const openBooking = useUiStore((s) => s.openBooking);
-  const query = useBookings({ tab: 'all', customerId, perPage: 20 });
+  const query = useBookings({ tab: 'all', customerId, perPage: 20, newestFirst: true });
   if (query.isPending) return <Skeleton className="h-16" />;
   if (query.isError) return <p className="text-sm text-muted-foreground">{query.error.message}</p>;
   return (
     <div className="space-y-2">
       {query.data.data.length === 0 && <p className="text-sm text-muted-foreground">No bookings to show yet</p>}
-      {[...query.data.data].reverse().map((b) => (
+      {query.data.data.map((b) => (
         <button key={b.id} onClick={() => openBooking(b.id)} className="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/60">
           <span className="h-8 w-1 rounded-full" style={{ background: b.service.color }} />
           <div className="flex-1">
             <p className="text-sm font-medium">{b.service.name}</p>
             <p className="text-xs text-muted-foreground">
-              {formatDate(b.start, { month: 'short', day: 'numeric', year: 'numeric' })} · {b.provider.name}
+              {formatDate(b.startAt, { month: 'short', day: 'numeric', year: 'numeric' })} · {b.provider.name}
             </p>
           </div>
           <StatusBadge status={b.status} />
@@ -93,7 +93,7 @@ function Details({ c, onDeleted }: { c: CustomerRecord; onDeleted: () => void })
           </Button>
         )}
         {permissions.includes(P.bookingsManage) && (
-          <Button size="sm" className="flex-1" onClick={() => setNewBookingOpen(true)}>
+          <Button size="sm" className="flex-1" onClick={() => setNewBookingOpen(true, c)}>
             <CalendarPlus />
             Book
           </Button>

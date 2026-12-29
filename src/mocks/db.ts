@@ -5,7 +5,6 @@
  */
 import type {
   AppNotification,
-  Booking,
   BookingStatus,
   Customer,
   FormField,
@@ -13,12 +12,14 @@ import type {
   Service,
   SessionPackage,
   Subscription,
+  PaymentStatus,
   TeamMember,
   Transaction,
   Workflow,
   Workspace,
 } from '@/types/domain';
 import type { AvailabilityDto } from '@/features/availability/api';
+import type { BookingEvent } from '@/features/bookings/api';
 import type { Location, ServiceInput } from '@/features/services/api';
 import type { Person } from '@/features/team/api';
 import { addDays, startOfWeek } from '@/lib/format';
@@ -62,12 +63,24 @@ export const customers: Customer[] = firstNames.map((f, i) => ({
   since: new Date(2024, (i * 5) % 12, 1 + (i % 27)).toISOString(),
 }));
 
-const LABEL: Record<BookingStatus, string> = { confirmed: 'Confirmed', pending: 'Pending', completed: 'Completed', cancelled: 'Cancelled', noshow: 'No-show', rejected: 'Rejected' };
-export const statusLabel = (s: BookingStatus) => LABEL[s];
+/** Older demo record. The handlers turn it into the shape of the API contract. */
+export interface DemoBooking {
+  id: string;
+  service: Pick<Service, 'id' | 'name' | 'color' | 'duration' | 'location' | 'price' | 'icon'>;
+  provider: Pick<TeamMember, 'id' | 'name'>;
+  customer: Pick<Customer, 'id' | 'name' | 'email' | 'phone'>;
+  start: string;
+  end: string;
+  status: BookingStatus;
+  paid: PaymentStatus;
+  amount: number;
+  notes: string;
+  events: BookingEvent[];
+}
 
 // Bookings spread around the current week so the calendar always looks populated
-function seedBookings(): Booking[] {
-  const out: Booking[] = [];
+function seedBookings(): DemoBooking[] {
+  const out: DemoBooking[] = [];
   const now = new Date();
   const monday = startOfWeek(now);
   const statuses: BookingStatus[] = ['confirmed', 'confirmed', 'confirmed', 'pending', 'completed', 'cancelled', 'noshow', 'confirmed'];
@@ -106,10 +119,9 @@ function seedBookings(): Booking[] {
         paid: s.price === 0 ? 'free' : status === 'cancelled' ? 'refunded' : rand() > 0.25 ? 'paid' : 'unpaid',
         amount: s.price,
         notes: rand() > 0.6 ? 'Prefers medium pressure. Allergic to lavender oil.' : '',
-        answers: { 'First visit?': rand() > 0.5 ? 'Yes' : 'No', 'Focus areas': ['Neck & shoulders', 'Lower back', 'Stress relief'][Math.floor(rand() * 3)] },
-        history: [
-          { label: 'Created from booking page', at: created.toISOString() },
-          ...(status !== 'pending' ? [{ label: LABEL[status], at: addDays(start, -4).toISOString() }] : []),
+        events: [
+          { type: 'submitted', fromStatus: null, toStatus: 'pending', actor: { type: 'customer', name: c.name }, data: null, at: created.toISOString() },
+          ...(status !== 'pending' ? [{ type: status, fromStatus: 'pending', toStatus: status, actor: { type: 'user' as const, name: 'Alex Morgan' }, data: null, at: addDays(start, -4).toISOString() }] : []),
         ],
       });
     }
@@ -117,7 +129,7 @@ function seedBookings(): Booking[] {
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-export const bookings: Booking[] = seedBookings();
+export const bookings: DemoBooking[] = seedBookings();
 
 export const transactions: Transaction[] = bookings
   .filter((b) => b.paid === 'paid' || b.paid === 'refunded')

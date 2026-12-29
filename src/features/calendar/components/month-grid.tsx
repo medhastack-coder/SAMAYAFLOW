@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { addDays, formatTime, sameDay, startOfWeek } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { Booking } from '@/types/domain';
+import { customerName, type Booking } from '@/features/bookings/api';
 
 interface Props {
   month: Date;
@@ -29,7 +29,7 @@ export function MonthGrid({ month, bookings, onOpen, onDay }: Props) {
         </div>
         <div className="grid grid-cols-7">
           {cells.map((d, i) => {
-            const mine = bookings.filter((b) => sameDay(b.start, d)).sort((a, b) => a.start.localeCompare(b.start));
+            const mine = bookings.filter((b) => sameDay(b.startAt, d)).sort((a, b) => a.startAt.localeCompare(b.startAt));
             const inMonth = d.getMonth() === month.getMonth();
             return (
               <motion.div
@@ -53,8 +53,8 @@ export function MonthGrid({ month, bookings, onOpen, onDay }: Props) {
                   {mine.slice(0, 3).map((b) => (
                     <button key={b.id} onClick={() => onOpen(b.id)} className="flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-left text-[11px] hover:bg-accent">
                       <span className="size-1.5 shrink-0 rounded-full" style={{ background: b.service.color }} />
-                      <span className="text-muted-foreground">{formatTime(b.start)}</span>
-                      <span className="truncate">{b.customer.name}</span>
+                      <span className="text-muted-foreground">{formatTime(b.startAt)}</span>
+                      <span className="truncate">{customerName(b)}</span>
                     </button>
                   ))}
                   {mine.length > 3 && (

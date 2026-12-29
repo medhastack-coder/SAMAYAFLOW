@@ -16,6 +16,7 @@ export async function enableMocks() {
   const [{ mockAdapter, mockCookie }] = await Promise.all([
     import('./router'),
     import('./handlers/auth'),
+    import('./handlers/bookings'),
     import('./handlers/business'),
     import('./handlers/catalog'),
     import('./handlers/growth'),

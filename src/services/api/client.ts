@@ -78,7 +78,7 @@ api.interceptors.response.use(
 
 /** Unwraps `response.data` so services can `return get<T>(...)`. */
 export const get = <T>(url: string, params?: object) => api.get<T>(url, { params }).then((r) => r.data);
-export const post = <T>(url: string, body?: unknown) => api.post<T>(url, body).then((r) => r.data);
+export const post = <T>(url: string, body?: unknown, headers?: Record<string, string>) => api.post<T>(url, body, { headers }).then((r) => r.data);
 export const put = <T>(url: string, body?: unknown) => api.put<T>(url, body).then((r) => r.data);
 export const patch = <T>(url: string, body?: unknown) => api.patch<T>(url, body).then((r) => r.data);
 export const del = <T>(url: string) => api.delete<T>(url).then((r) => r.data);

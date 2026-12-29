@@ -26,8 +26,8 @@ export type IconKey =
   | 'tag'
   | 'globe';
 
-export type BookingStatus = 'confirmed' | 'pending' | 'completed' | 'cancelled' | 'noshow' | 'rejected';
-export type PaymentStatus = 'paid' | 'unpaid' | 'refunded' | 'free';
+export type BookingStatus = 'confirmed' | 'pending' | 'completed' | 'cancelled' | 'noshow' | 'rejected' | 'expired';
+export type PaymentStatus = 'free' | 'unpaid' | 'deposit_paid' | 'paid' | 'partially_refunded' | 'refunded';
 /** Whole minor units, such as paise or cents */
 export interface Money {
   amount: number;
@@ -86,36 +86,6 @@ export interface Customer {
   source: string;
   tags: string[];
   since: string;
-}
-
-export interface BookingHistoryEntry {
-  label: string;
-  at: string;
-}
-
-export interface Booking {
-  id: string;
-  service: Pick<Service, 'id' | 'name' | 'color' | 'duration' | 'location' | 'price' | 'icon'>;
-  provider: Pick<TeamMember, 'id' | 'name'>;
-  customer: Pick<Customer, 'id' | 'name' | 'email' | 'phone'>;
-  start: string;
-  end: string;
-  status: BookingStatus;
-  paid: PaymentStatus;
-  amount: number;
-  notes: string;
-  answers: Record<string, string>;
-  history: BookingHistoryEntry[];
-}
-
-export interface NewBookingInput {
-  customerName: string;
-  serviceId: string;
-  providerId: string;
-  status: 'confirmed' | 'pending';
-  start: string;
-  note: string;
-  notify: boolean;
 }
 
 export interface Transaction {
