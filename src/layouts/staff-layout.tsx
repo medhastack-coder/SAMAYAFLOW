@@ -27,6 +27,7 @@ function StaffHeader() {
 /** Service providers: their own schedule, availability and customers. */
 export default function StaffLayout() {
   const modules = useModules('staff');
+  const { data: session } = useSession();
   return (
     <AppShell
       modules={modules}
@@ -34,7 +35,7 @@ export default function StaffLayout() {
       sidebarFooter={
         <UserMenu>
           <DropdownMenuItem asChild>
-            <Link to="/book">
+            <Link to={`/book/${session?.workspace?.slug}`}>
               <Globe />
               Public booking page
             </Link>

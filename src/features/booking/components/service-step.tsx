@@ -1,106 +1,69 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { MapPin, Users, Video } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Tabs } from '@/components/ui/tabs';
+import { MapPin, Phone, Video } from 'lucide-react';
 import { AppIcon } from '@/components/icons';
+import { StaggerGroup, StaggerItem } from '@/components/motion/reveal';
+import { SelectableCard } from '@/components/selectable-card';
+import { Badge } from '@/components/ui/badge';
+import { formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { spring } from '@/design-system/motion';
-import type { Service } from '@/types/domain';
+import type { PublicService } from '../api';
 
-const MODES = { 'in-person': [MapPin, 'In-person'], online: [Video, 'Online'], group: [Users, 'Group'] } as const;
-type Filter = 'all' | Service['mode'];
+const MODES = { in_person: [MapPin, 'In person'], online: [Video, 'Online'], phone: [Phone, 'Phone call'] } as const;
 
 interface Props {
-  services: Service[];
-  selected: Service | null;
-  duration: number | null;
-  onSelect: (s: Service, duration?: number) => void;
+  services: PublicService[];
+  selected: PublicService | null;
+  minutes: number | null;
+  onSelect: (s: PublicService, minutes?: number) => void;
 }
 
-export function ServiceStep({ services, selected, duration, onSelect }: Props) {
-  const [filter, setFilter] = useState<Filter>('all');
-  const list = services.filter((s) => filter === 'all' || s.mode === filter);
-
+export function ServiceStep({ services, selected, minutes, onSelect }: Props) {
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Select a service</h2>
-          <p className="text-sm text-muted-foreground">Choose what you'd like to book.</p>
-        </div>
-        <Tabs
-          value={filter}
-          onValueChange={setFilter}
-          aria-label="Service type"
-          items={[
-            { value: 'all', label: 'All' },
-            { value: 'in-person', label: 'In-person' },
-            { value: 'online', label: 'Online' },
-            { value: 'group', label: 'Group' },
-          ]}
-        />
-      </div>
-      <motion.div layout className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Services">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {list.map((s, i) => {
-            const sel = selected?.id === s.id;
-            const from = s.priceByDuration?.[s.durations[0]] ?? s.price;
-            const [ModeIcon, modeLabel] = MODES[s.mode];
-            return (
-              <motion.div
-                key={s.id}
-                layout
-                role="radio"
-                aria-checked={sel}
-                tabIndex={0}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1, transition: { delay: i * 0.04 } }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                whileHover={{ y: -2 }}
-                transition={spring.gentle}
-                onClick={() => onSelect(s)}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(s))}
-                className={cn('cursor-pointer rounded-lg border bg-card p-4 outline-none transition-[border-color,box-shadow,background-color] hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring/50', sel && 'border-primary ring-1 ring-primary hover:bg-card')}
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-background">
-                    <AppIcon name={s.icon} className="size-5" />
+      <h2 className="text-lg font-semibold">Choose a service</h2>
+      <p className="text-sm text-muted-foreground">What would you like to book?</p>
+      <StaggerGroup each={0.04} className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Services">
+        {services.map((s) => {
+          const on = selected?.id === s.id;
+          const cheapest = s.durations.reduce((a, b) => (b.price.amount < a.price.amount ? b : a));
+          const [ModeIcon, mode] = MODES[s.mode];
+          return (
+            <StaggerItem key={s.id} className="flex flex-col">
+              <SelectableCard selected={on} onClick={() => onSelect(s)} className={cn('flex w-full flex-1 items-start gap-3 p-4', on && s.durations.length > 1 && 'rounded-b-none')}>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-background">
+                  <AppIcon name={s.icon} className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="break-words font-medium leading-tight">{s.name}</span>
+                    <span className="whitespace-nowrap text-sm font-semibold">
+                      {s.durations.length > 1 && cheapest.price.amount > 0 && 'from '}
+                      {formatMoney(cheapest.price, 'Free')}
+                    </span>
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="font-medium leading-tight">{s.name}</p>
-                      <p className="whitespace-nowrap text-sm font-semibold">{from === 0 ? 'Free' : `from $${from}`}</p>
-                    </div>
-                    <p className="mt-1 text-sm text-muted-foreground">{s.description}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                      <Badge variant="secondary">
-                        <ModeIcon />
-                        {modeLabel}
-                        {s.capacity ? ` · ${s.capacity} seats` : ''}
-                      </Badge>
-                      {s.durations.map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelect(s, d);
-                          }}
-                        >
-                          <Badge variant={sel && duration === d ? 'default' : 'outline'} className="transition-colors">
-                            {d} min
-                          </Badge>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  {s.description && <span className="mt-1 block text-sm text-muted-foreground">{s.description}</span>}
+                  <span className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <Badge variant="secondary">
+                      <ModeIcon />
+                      {mode}
+                    </Badge>
+                    <Badge variant="outline">{s.durations.map((d) => d.minutes).join(' / ')} min</Badge>
+                    {s.requiresApproval && <Badge variant="outline">Needs approval</Badge>}
+                  </span>
+                </span>
+              </SelectableCard>
+              {on && s.durations.length > 1 && (
+                <div role="radiogroup" aria-label="Length" className="flex flex-wrap gap-2 rounded-b-lg border border-t-0 border-primary bg-muted/30 p-3 ring-1 ring-primary">
+                  {s.durations.map((d) => (
+                    <SelectableCard key={d.minutes} selected={minutes === d.minutes} onClick={() => onSelect(s, d.minutes)} className="px-3 py-2 text-sm">
+                      <b className="font-medium">{d.minutes} min</b> · {formatMoney(d.price, 'Free')}
+                    </SelectableCard>
+                  ))}
                 </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-      </motion.div>
+              )}
+            </StaggerItem>
+          );
+        })}
+      </StaggerGroup>
     </div>
   );
 }

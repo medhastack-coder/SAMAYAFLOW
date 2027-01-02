@@ -6,6 +6,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Kbd } from '@/components/ui/misc';
 import { BookingSheet } from '@/features/bookings/components/booking-sheet';
 import { NewBookingDialog } from '@/features/bookings/components/new-booking-dialog';
+import { usePageSettings } from '@/features/booking-pages/hooks';
 import { usePendingCount } from '@/features/bookings/hooks';
 import { CustomerSheet } from '@/features/customers/components/customer-sheet';
 import { NotificationsMenu } from '@/features/notifications/notifications-menu';
@@ -14,6 +15,7 @@ import { ConfirmEmailReminder } from '@/features/auth/components/confirm-email-r
 import { TwoFactorReminder } from '@/features/account/components/two-factor-reminder';
 import { useSession } from '@/features/auth/hooks';
 import { useModHotkey } from '@/hooks/use-hotkey';
+import { cn } from '@/lib/utils';
 import { P } from '@/modules/permissions';
 import { useModules } from '@/modules/use-modules';
 import { useUiStore } from '@/stores/ui-store';
@@ -23,22 +25,24 @@ import { UserMenu } from './app-shell/user-menu';
 import { WorkspaceSwitcher } from './app-shell/workspace-switcher';
 
 function BookingPageCard() {
-  const { data: session } = useSession();
+  const { data: page } = usePageSettings();
+  if (!page) return null;
   return (
     <div className="mx-1 mb-2 rounded-lg border bg-background p-3">
       <p className="flex items-center gap-2 text-sm font-medium">
-        <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-          <span className="relative inline-flex size-2 rounded-full bg-success" />
-        </span>
-        Booking page is live
+        <span className={cn('size-2 rounded-full', page.published ? 'bg-success' : 'bg-muted-foreground/40')} />
+        {page.published ? 'Booking page is online' : 'Booking page is offline'}
       </p>
-      <p className="truncate text-xs text-muted-foreground">slotra.app/{session?.workspace?.slug}</p>
+      <p className="truncate text-xs text-muted-foreground">/book/{page.slug}</p>
       <Button variant="outline" size="sm" className="mt-2 w-full" asChild>
-        <Link to="/book" target="_blank">
-          <ExternalLink />
-          Open page
-        </Link>
+        {page.published ? (
+          <Link to={`/book/${page.slug}`} target="_blank">
+            <ExternalLink />
+            Open page
+          </Link>
+        ) : (
+          <Link to="/app/pages">Set up page</Link>
+        )}
       </Button>
     </div>
   );
@@ -67,7 +71,7 @@ export default function BusinessLayout() {
       sidebarHeader={<WorkspaceSwitcher />}
       sidebarFooter={
         <>
-          <BookingPageCard />
+          {can(P.pagesManage) && <BookingPageCard />}
           <UserMenu>
             <DropdownMenuItem asChild>
               <Link to="/portal">
@@ -76,7 +80,7 @@ export default function BusinessLayout() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/book">
+              <Link to={`/book/${session?.workspace?.slug}`}>
                 <Globe />
                 Public booking page
               </Link>

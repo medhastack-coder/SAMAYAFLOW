@@ -1,5 +1,5 @@
 import type { CatalogService, ServiceInput } from '@/features/services/api';
-import { bookingLinks, intakeForm, locations, pageSettings, serviceDetails, services, team } from '../db';
+import { intakeForm, locations, pageSettings, serviceDetails, services, team } from '../db';
 import { HttpError, route } from '../router';
 import { requireRole } from './auth';
 
@@ -8,7 +8,7 @@ const MANAGERS = ['owner', 'admin'] as const;
 const CURRENCY = 'USD';
 
 /** The older demo record in the shape of the API contract */
-const asCatalog = (s: (typeof services)[number]): CatalogService => ({
+export const asCatalog = (s: (typeof services)[number]): CatalogService => ({
   name: s.name,
   description: s.description,
   type: s.type,
@@ -163,23 +163,10 @@ route('GET', '/forms/routing-rules', (req) => {
 // ---------- Booking pages ----------
 route('GET', '/pages/settings', (req) => {
   requireRole(req, ...MANAGERS);
-  return pageSettings;
+  return { data: pageSettings };
 });
 
 route('PUT', '/pages/settings', (req) => {
   requireRole(req, ...MANAGERS);
-  Object.assign(pageSettings, req.body);
-  return pageSettings;
-});
-
-route('GET', '/pages/links', (req) => {
-  requireRole(req, ...MANAGERS);
-  return bookingLinks;
-});
-
-route('POST', '/pages/links', (req) => {
-  requireRole(req, ...MANAGERS);
-  const link = { id: 'l' + Date.now(), name: 'One-time link', url: 'book.aurawellness.com/x/' + Math.random().toString(36).slice(2, 10), kind: 'Single use' };
-  bookingLinks.push(link);
-  return link;
+  return { data: Object.assign(pageSettings, req.body) };
 });

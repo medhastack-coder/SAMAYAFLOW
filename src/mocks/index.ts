@@ -28,7 +28,9 @@ export async function enableMocks() {
 
   const adapter: AxiosAdapter = async (config) => {
     const path = (config.url ?? '').split('?')[0];
-    if (!isLive(path)) return mockAdapter(config);
+    // Links from bookings made on demo data
+    const demoLink = String(config.headers?.['X-Manage-Token'] ?? '').startsWith('demo-');
+    if (!isLive(path) || demoLink) return mockAdapter(config);
     const res = await realAdapter(config);
     if (config.url === '/auth/logout') mockCookie.set(null);
     if (config.url === '/me') {

@@ -1,97 +1,100 @@
 import { useCallback, useState } from 'react';
 import { detectedTimeZone } from '@/lib/format';
-import type { Service } from '@/types/domain';
-import type { PublicProvider } from './api';
+import type { Hold, PublicBooking, PublicPage, PublicProvider, PublicService, SlotSearch } from './api';
 
-export const STEPS = ['Service', 'Provider', 'Date & time', 'Details', 'Payment', 'Done'] as const;
-export const STEP = { service: 0, provider: 1, datetime: 2, details: 3, payment: 4, done: 5 } as const;
+export const STEPS = ['Service', 'Provider', 'Date & time', 'Details', 'Done'] as const;
+export const STEP = { service: 0, provider: 1, datetime: 2, details: 3, done: 4 } as const;
 
 export interface Details {
   name: string;
   email: string;
   phone: string;
-  firstVisit: string;
-  focus: string[];
   notes: string;
   guests: string[];
-  whatsapp: boolean;
-  fileName?: string;
+  marketing: boolean;
 }
 
 export interface WizardState {
   step: number;
   /** 1 when moving forward, -1 when moving back; drives the slide direction */
   dir: 1 | -1;
-  service: Service | null;
-  duration: number | null;
-  provider: PublicProvider | null;
-  /** YYYY-MM-DD */
+  service: PublicService | null;
+  minutes: number | null;
+  locationId: string | null;
+  /** "any" lets the business choose whoever is free */
+  provider: PublicProvider | 'any' | null;
+  /** YYYY-MM-DD in `tz` */
   date: string | null;
   /** ISO start time */
-  slot: string | null;
+  startAt: string | null;
   hour12: boolean;
   tz: string;
-  pay: 'full' | 'deposit';
-  gateway: 'Stripe' | 'Razorpay' | 'PayPal';
-  discount: number;
-  coupon: string | null;
-  hold: { holdId: string; expiresAt: string } | null;
+  /** The time kept for this visitor, and the search it was made for */
+  hold: (Hold & { search: string }) | null;
   details: Details | null;
-  confirmation: { reference: string; providerName: string; autoAssigned: boolean } | null;
+  booking: (PublicBooking & { manageToken: string }) | null;
 }
 
-const initial = (service: Service | null): WizardState => ({
-  step: 0,
-  dir: 1,
-  service,
-  duration: service?.durations[0] ?? null,
-  provider: null,
-  date: null,
-  slot: null,
-  hour12: true,
-  tz: detectedTimeZone(),
-  pay: 'full',
-  gateway: 'Stripe',
-  discount: 0,
-  coupon: null,
-  hold: null,
-  details: null,
-  confirmation: null,
-});
+export const providersFor = (page: PublicPage, service: PublicService, locationId: string | null) =>
+  page.providers.filter((p) => service.providerIds.includes(p.id) && (!locationId || p.locationIds.includes(locationId)));
 
-export const priceOf = (s: WizardState) => (s.service ? (s.service.priceByDuration?.[s.duration ?? s.service.duration] ?? s.service.price) : 0);
-export const isFree = (s: WizardState) => priceOf(s) === 0;
-export const totalOf = (s: WizardState) => priceOf(s) * (1 - s.discount);
-export const dueNow = (s: WizardState) => (s.pay === 'deposit' && !isFree(s) ? Math.round(totalOf(s) * 0.3) : totalOf(s));
-export const endOf = (s: WizardState) => (s.slot && s.duration ? new Date(new Date(s.slot).getTime() + s.duration * 60e3) : null);
+const onlyOne = <T>(list: T[]) => (list.length === 1 ? list[0] : null);
+
+/** Everything that follows from choosing a service. A single place or provider needs no choice. */
+function serviceChoice(page: PublicPage, service: PublicService, minutes?: number) {
+  const locationId = onlyOne(service.locationIds);
+  return {
+    service,
+    minutes: minutes ?? (service.durations.find((d) => d.isDefault) ?? service.durations[0]).minutes,
+    locationId,
+    provider: service.locationIds.length > 1 ? null : onlyOne(providersFor(page, service, locationId)),
+    date: null,
+    startAt: null,
+  };
+}
+
+export const priceOf = (s: WizardState) => s.service?.durations.find((d) => d.minutes === s.minutes)?.price ?? null;
+export const endOf = (s: WizardState) => (s.startAt && s.minutes ? new Date(Date.parse(s.startAt) + s.minutes * 60e3).toISOString() : null);
+
+/** What to ask the server for, or null until enough is chosen */
+export const searchOf = (s: WizardState): SlotSearch | null =>
+  s.service && s.minutes && s.provider && (s.locationId || s.service.locationIds.length === 0)
+    ? { serviceId: s.service.id, durationMinutes: s.minutes, providerId: s.provider === 'any' ? undefined : s.provider.id, locationId: s.locationId ?? undefined }
+    : null;
+
+/** The held time, if it still belongs to the current choices */
+export const heldTime = (s: WizardState) => (s.hold && s.hold.search === JSON.stringify(searchOf(s)) ? s.hold : null);
 
 /** All booking-flow state in one place, with the navigation rules. */
-export function useBookingWizard(preselected: Service | null) {
-  const [state, setState] = useState(() => initial(preselected));
+export function useBookingWizard(page: PublicPage, preselected: PublicService | null) {
+  const [state, setState] = useState<WizardState>(() => ({
+    step: 0,
+    dir: 1,
+    service: null,
+    minutes: null,
+    locationId: null,
+    provider: null,
+    date: null,
+    startAt: null,
+    hour12: true,
+    tz: detectedTimeZone(),
+    hold: null,
+    details: null,
+    booking: null,
+    ...(preselected && serviceChoice(page, preselected)),
+  }));
   const update = useCallback((patch: Partial<WizardState>) => setState((s) => ({ ...s, ...patch })), []);
 
   const selectService = useCallback(
-    (service: Service, duration?: number) =>
+    (service: PublicService, minutes?: number) =>
       setState((s) => {
-        const changed = s.service?.id !== service.id;
-        const d = duration ?? (changed || !s.duration || !service.durations.includes(s.duration) ? service.durations[0] : s.duration);
-        return { ...s, service, duration: d, ...(changed || d !== s.duration ? { provider: changed ? null : s.provider, date: null, slot: null } : {}) };
+        if (s.service?.id !== service.id) return { ...s, ...serviceChoice(page, service, minutes) };
+        return minutes && minutes !== s.minutes ? { ...s, minutes, date: null, startAt: null } : s;
       }),
-    [],
-  );
-
-  /** Move by `delta` steps. Free services skip the payment step. */
-  const go = useCallback(
-    (delta: 1 | -1) =>
-      setState((s) => {
-        let next = s.step + delta;
-        if (next === STEP.payment && isFree(s)) next += delta;
-        return { ...s, step: next, dir: delta };
-      }),
-    [],
+    [page],
   );
 
   const goTo = useCallback((step: number) => setState((s) => ({ ...s, step, dir: step > s.step ? 1 : -1 })), []);
 
-  return { state, update, selectService, go, goTo };
+  return { state, update, selectService, goTo };
 }

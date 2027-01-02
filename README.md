@@ -29,6 +29,7 @@ Copy `.env.example` to `.env`.
 | --- | --- |
 | `VITE_API_URL` | Base URL of the REST API, for example `https://api.example.com/v1` |
 | `VITE_USE_MOCKS` | `true` serves every request from the in-browser mock API in `src/mocks`, so no backend is needed |
+| `VITE_LIVE_API` | With mocks on, the addresses that go to the real API. `.env.example` has the current list |
 
 The mock layer is an Axios adapter and is only loaded when `VITE_USE_MOCKS=true`. It is code-split out of the production bundle otherwise.
 
@@ -43,7 +44,7 @@ Any password of 8 or more characters works. On the two-factor screen, any 6-digi
 | `superadmin@slotra.app` | Super admin console |
 
 Customer portal: open `/portal`, enter any email, then click **Open the link (demo)**.
-Public booking page: `/book/aura-wellness`. Coupon `WELCOME10` gives 10% off.
+Public booking page: `/book/aura-wellness`. It always uses demo data, also when the real API is connected.
 
 ## Routes
 
@@ -51,7 +52,8 @@ Public booking page: `/book/aura-wellness`. Coupon `WELCOME10` gives 10% off.
 | --- | --- |
 | `/` | Marketing site |
 | `/login`, `/register`, `/forgot-password`, `/verify-email` | Auth |
-| `/book/:slug` | Public booking wizard |
+| `/book/:slug` | Public booking wizard. `?service=<id>` opens it with a service chosen |
+| `/manage#<token>` | The customer's private link: view, move or cancel a booking |
 | `/portal/*` | Customer portal (passwordless sign-in) |
 | `/app/*` | Business admin: dashboard, calendar, bookings, services, availability, team, customers, forms, booking pages, payments, automation, analytics, integrations, settings |
 | `/staff/*` | Staff: today, my calendar, my availability, my customers |

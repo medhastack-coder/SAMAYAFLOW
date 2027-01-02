@@ -23,6 +23,7 @@ const InvitePage = lazy(() => import('@/features/auth/pages/invite-page'));
 const SecurityPage = lazy(() => import('@/features/account/pages/security-page'));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/verify-email-page'));
 const BookingPage = lazy(() => import('@/features/booking/pages/booking-page'));
+const ManagePage = lazy(() => import('@/features/booking/pages/manage-page'));
 const PortalLayout = lazy(() => import('@/features/customer-portal/components/portal-layout'));
 const PortalHome = lazy(() => import('@/features/customer-portal/pages/home-page'));
 const PortalAppointments = lazy(() => import('@/features/customer-portal/pages/appointments-page'));
@@ -85,6 +86,7 @@ export const router = createBrowserRouter([
   { path: '/account/security', element: <RequireSignIn>{page(SecurityPage)}</RequireSignIn> },
   { path: '/book', element: <Navigate to="/book/aura-wellness" replace /> },
   { path: '/book/:slug', element: page(BookingPage) },
+  { path: '/manage', element: page(ManagePage) },
   {
     path: '/portal',
     element: page(PortalLayout),

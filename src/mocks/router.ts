@@ -9,6 +9,8 @@ export interface MockRequest {
   token: string | null;
   /** From the X-Workspace-Id header */
   workspaceId: string | null;
+  /** From the X-Manage-Token header */
+  manageToken: string | null;
 }
 
 type Handler = (req: MockRequest) => unknown;
@@ -18,10 +20,12 @@ type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export class HttpError extends Error {
   readonly status: number;
   readonly fields?: Record<string, string>;
-  constructor(status: number, message: string, fields?: Record<string, string>) {
+  readonly code?: string;
+  constructor(status: number, message: string, fields?: Record<string, string>, code?: string) {
     super(message);
     this.status = status;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -67,6 +71,7 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     body: typeof config.data === 'string' && config.data ? JSON.parse(config.data) : (config.data ?? {}),
     token: auth.startsWith('Bearer ') ? auth.slice(7) : mockCookie.get() && `mock.${mockCookie.get()}`,
     workspaceId: config.headers?.['X-Workspace-Id'] ? String(config.headers['X-Workspace-Id']) : null,
+    manageToken: config.headers?.['X-Manage-Token'] ? String(config.headers['X-Manage-Token']) : null,
   };
 
   const respond = (status: number, data: unknown): AxiosResponse => ({
@@ -82,7 +87,7 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     return respond(200, found.handler(req));
   } catch (e) {
     const err = e instanceof HttpError ? e : new HttpError(500, (e as Error).message);
-    const res = respond(err.status, { message: err.message, fields: err.fields });
+    const res = respond(err.status, { message: err.message, fields: err.fields, code: err.code });
     throw new AxiosError(err.message, String(err.status), config, null, res);
   }
 };

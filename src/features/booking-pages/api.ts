@@ -1,28 +1,17 @@
-import { get, post, put } from '@/services/api/client';
+import { get, put } from '@/services/api/client';
 
 export interface PageSettings {
-  accent: string;
-  layout: 'Classic' | 'Split' | 'Minimal';
-  headline: string;
-  seoTitle: string;
-  metaDescription: string;
-  showReviews: boolean;
-  showGallery: boolean;
-  showFaqs: boolean;
-  removeBranding: boolean;
-  customDomain: string;
-}
-
-export interface BookingLink {
-  id: string;
-  name: string;
-  url: string;
-  kind: string;
+  /** The last part of the page's address */
+  slug: string;
+  published: boolean;
+  headline: string | null;
+  about: string | null;
+  accentColor: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
 }
 
 export const bookingPagesApi = {
-  settings: () => get<PageSettings>('/pages/settings'),
-  saveSettings: (body: PageSettings) => put<PageSettings>('/pages/settings', body),
-  links: () => get<BookingLink[]>('/pages/links'),
-  createLink: () => post<BookingLink>('/pages/links'),
+  settings: () => get<{ data: PageSettings }>('/pages/settings').then((r) => r.data),
+  saveSettings: (body: PageSettings) => put<{ data: PageSettings }>('/pages/settings', body).then((r) => r.data),
 };

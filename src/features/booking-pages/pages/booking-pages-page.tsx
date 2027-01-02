@@ -1,25 +1,63 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
-import { Check, Copy, ExternalLink, Link2, Loader2, Plus, Star } from 'lucide-react';
+import { Check, Copy, ExternalLink, Link2, Loader2, TriangleAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeaderRow } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Tabs } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { BrowserFrame } from '@/components/browser-frame';
+import { useSession } from '@/features/auth/hooks';
+import { useServices } from '@/features/services/hooks';
+import { accentVariables } from '@/design-system/accent';
 import { BRAND_COLORS } from '@/design-system/status';
 import { spring } from '@/design-system/motion';
-import { cn, copyText } from '@/lib/utils';
-import { useBookingLinks, useCreateBookingLink, usePageSettings, useSavePageSettings } from '../hooks';
+import { formatMoney } from '@/lib/format';
+import { copyText } from '@/lib/utils';
+import { ApiError } from '@/services/api/client';
+import { pageUrl, usePageSettings, useSavePageSettings } from '../hooks';
 import type { PageSettings } from '../api';
 
-function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
+const schema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/, 'Use 3 to 63 small letters, numbers and dashes'),
+  headline: z.string().trim().max(160),
+  about: z.string().trim().max(5000),
+  accentColor: z.string(),
+  seoTitle: z.string().trim().max(70),
+  seoDescription: z.string().trim().max(160),
+});
+type Values = z.infer<typeof schema>;
+
+const toValues = (s: PageSettings): Values => ({
+  slug: s.slug,
+  headline: s.headline ?? '',
+  about: s.about ?? '',
+  accentColor: s.accentColor ?? BRAND_COLORS[0],
+  seoTitle: s.seoTitle ?? '',
+  seoDescription: s.seoDescription ?? '',
+});
+
+const toSettings = (v: Values, published: boolean): PageSettings => ({
+  slug: v.slug,
+  published,
+  headline: v.headline || null,
+  about: v.about || null,
+  accentColor: v.accentColor,
+  seoTitle: v.seoTitle || null,
+  seoDescription: v.seoDescription || null,
+});
+
+function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   return (
     <Button
@@ -42,187 +80,183 @@ function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) 
   );
 }
 
-function Preview({ s }: { s: PageSettings }) {
+function StatusCard({ saved, dirty }: { saved: PageSettings; dirty: boolean }) {
+  const save = useSavePageSettings();
+  const toggle = () => save.mutate({ ...saved, published: !saved.published }, { onSuccess: (s) => toast.success(s.published ? 'Your page is online' : 'Your page is offline') });
+  const notReady = save.error instanceof ApiError && save.error.code === 'page_not_ready' ? save.error.message : null;
   return (
-    <BrowserFrame url={s.customDomain}>
-      <div className="p-5">
-        <div className={cn('gap-4', s.layout === 'Split' ? 'grid grid-cols-2' : 'space-y-4')}>
-          <div className={cn(s.layout === 'Minimal' && 'text-center')}>
-            <motion.div layout className="h-12 w-12 rounded-lg" style={{ background: s.accent }} transition={spring.gentle} />
-            <motion.p key={s.headline} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-base font-semibold">
-              {s.headline || 'Your headline'}
-            </motion.p>
-            <p className="text-xs text-muted-foreground">Aura Wellness Studio · San Francisco</p>
-            {s.showReviews && (
-              <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                <Star className="size-3 fill-warning text-warning" />
-                4.9 (312 reviews)
-              </p>
-            )}
-          </div>
-          <div className="space-y-2">
-            {['Deep Tissue Massage', 'Physiotherapy', 'Sunrise Yoga'].map((n) => (
-              <div key={n} className="flex items-center justify-between rounded-md border p-2 text-xs">
-                {n}
-                <motion.span className="rounded px-2 py-0.5 text-[10px] font-medium text-white" animate={{ backgroundColor: s.accent }}>
-                  Book
-                </motion.span>
-              </div>
-            ))}
-          </div>
+    <Card className="mb-6">
+      <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 font-medium">
+            {saved.published ? 'Customers can book online' : 'Your page is offline'}
+            <Badge variant={saved.published ? 'outline' : 'secondary'} className={saved.published ? 'text-success' : undefined}>{saved.published ? 'Online' : 'Offline'}</Badge>
+          </p>
+          <p className="mt-1 break-all text-sm text-muted-foreground">{pageUrl(saved.slug)}</p>
+          {notReady && (
+            <p role="alert" className="mt-2 flex items-start gap-2 text-sm text-destructive">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+              {notReady}
+            </p>
+          )}
+          {dirty && <p className="mt-2 text-sm text-muted-foreground">Save or discard your changes first.</p>}
         </div>
-        <AnimatePresence>
-          {s.showGallery && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4 grid grid-cols-3 gap-2 overflow-hidden">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="aspect-video rounded-md bg-muted" />
-              ))}
-            </motion.div>
+        <div className="flex flex-wrap gap-2">
+          {saved.published && (
+            <Button variant="outline" asChild>
+              <a href={`/book/${saved.slug}`} target="_blank" rel="noreferrer">
+                <ExternalLink />
+                Open page
+              </a>
+            </Button>
           )}
-          {s.showFaqs && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4 space-y-1 overflow-hidden">
-              {['Cancellation policy', 'What to bring'].map((q) => (
-                <div key={q} className="rounded-md border px-2 py-1.5 text-xs">
-                  {q}
-                </div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {!s.removeBranding && <p className="mt-4 text-center text-[10px] text-muted-foreground">Powered by Slotra</p>}
+          <Button variant={saved.published ? 'outline' : 'default'} disabled={dirty || save.isPending} onClick={toggle}>
+            {save.isPending && <Loader2 className="animate-spin" />}
+            {saved.published ? 'Take offline' : 'Put online'}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Preview({ values }: { values: Values }) {
+  const { data: session } = useSession();
+  const { data: services } = useServices();
+  const name = session?.workspace?.name ?? 'Your business';
+  const open = services?.filter((s) => s.active && !s.archived) ?? [];
+  return (
+    <BrowserFrame url={`${window.location.host}/book/${values.slug}`}>
+      <div className="space-y-4 p-5" style={accentVariables(values.accentColor)}>
+        <div>
+          <p className="break-words text-base font-semibold">{values.headline || `Book at ${name}`}</p>
+          {values.headline && <p className="text-xs text-muted-foreground">{name}</p>}
+        </div>
+        <div className="space-y-2">
+          {open.slice(0, 4).map((s) => (
+            <div key={s.id} className="flex items-center justify-between gap-3 rounded-md border p-2 text-xs">
+              <span className="min-w-0 truncate">{s.name}</span>
+              <span className="shrink-0 font-medium">{s.durations[0] && formatMoney(s.durations[0].price, 'Free')}</span>
+            </div>
+          ))}
+          {services && open.length === 0 && <p className="text-xs text-muted-foreground">You have no active services yet.</p>}
+          {open.length > 4 && <p className="text-xs text-muted-foreground">and {open.length - 4} more</p>}
+        </div>
+        <div className="flex justify-end">
+          <span className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Continue</span>
+        </div>
+        {values.about && <p className="whitespace-pre-line break-words border-t pt-3 text-xs text-muted-foreground">{values.about}</p>}
       </div>
     </BrowserFrame>
   );
 }
 
-function Designer({ initial }: { initial: PageSettings }) {
-  const [s, setS] = useState(initial);
-  const save = useSavePageSettings();
-  const set = <K extends keyof PageSettings>(k: K, v: PageSettings[K]) => setS((x) => ({ ...x, [k]: v }));
-  const dirty = JSON.stringify(s) !== JSON.stringify(initial);
-
+function Links({ slug }: { slug: string }) {
+  const { data: services } = useServices();
+  const links = [{ id: 'main', name: 'Booking page', url: pageUrl(slug) }, ...(services ?? []).filter((s) => s.active && !s.archived).map((s) => ({ id: s.id, name: s.name, url: `${pageUrl(slug)}?service=${s.id}` }))];
   return (
-    <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
-      <Card>
-        <CardHeaderRow title="Design" />
-        <CardContent className="space-y-5">
-          <Field label="Accent colour">
-            <div className="flex gap-2">
-              {BRAND_COLORS.map((c) => (
-                <motion.button key={c} whileTap={{ scale: 0.85 }} onClick={() => set('accent', c)} aria-label={`Accent ${c}`} aria-pressed={s.accent === c} className="relative size-8 rounded-full" style={{ background: c }}>
-                  {s.accent === c && <motion.span layoutId="accent-ring" transition={spring.snappy} className="absolute -inset-1 rounded-full border-2" style={{ borderColor: c }} />}
-                </motion.button>
-              ))}
+    <Card className="mt-6">
+      <CardHeaderRow title="Links" description="Share your page, or open it with one service already chosen." />
+      <CardContent>
+        <div className="divide-y">
+          {links.map((l) => (
+            <div key={l.id} className="flex items-center gap-3 py-2.5">
+              <Link2 className="size-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{l.name}</p>
+                <p className="truncate font-mono text-xs text-muted-foreground">{l.url}</p>
+              </div>
+              <CopyButton text={l.url} label={`Copy the link for ${l.name}`} />
             </div>
-          </Field>
-          <Field label="Layout">
-            <Tabs aria-label="Layout" value={s.layout} onValueChange={(v) => set('layout', v)} items={(['Classic', 'Split', 'Minimal'] as const).map((v) => ({ value: v, label: v }))} className="w-full" />
-          </Field>
-          <Field label="Headline" htmlFor="pg-headline">
-            <Input id="pg-headline" value={s.headline} onChange={(e) => set('headline', e.target.value)} />
-          </Field>
-          <div className="space-y-3">
-            {(
-              [
-                ['showReviews', 'Show reviews'],
-                ['showGallery', 'Show gallery'],
-                ['showFaqs', 'Show FAQs'],
-                ['removeBranding', 'Remove Slotra branding'],
-              ] as const
-            ).map(([k, label]) => (
-              <label key={k} className="flex items-center justify-between text-sm">
-                {label}
-                <Switch checked={s[k]} onCheckedChange={(v) => set(k, v)} />
-              </label>
-            ))}
-          </div>
-          <Field label="SEO title" htmlFor="pg-seo">
-            <Input id="pg-seo" value={s.seoTitle} onChange={(e) => set('seoTitle', e.target.value)} />
-          </Field>
-          <Field label="Meta description" htmlFor="pg-meta" hint={`${s.metaDescription.length}/160`}>
-            <Textarea id="pg-meta" rows={2} maxLength={160} value={s.metaDescription} onChange={(e) => set('metaDescription', e.target.value)} />
-          </Field>
-          <Field label="Custom domain" htmlFor="pg-domain" aside={<Badge variant="outline" className="text-success">Verified</Badge>}>
-            <Input id="pg-domain" value={s.customDomain} onChange={(e) => set('customDomain', e.target.value)} />
-          </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" disabled={!dirty} onClick={() => setS(initial)}>
-              Discard
-            </Button>
-            <Button disabled={!dirty || save.isPending} onClick={() => save.mutate(s)}>
-              {save.isPending && <Loader2 className="animate-spin" />}
-              Publish
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-      <div className="h-fit xl:sticky xl:top-20">
-        <Preview s={s} />
-      </div>
-    </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
-function Links() {
-  const query = useBookingLinks();
-  const create = useCreateBookingLink();
-  const embed = '<script src="https://embed.slotra.app/v1.js" data-page="aura-wellness" async></script>';
+function Designer({ saved }: { saved: PageSettings }) {
+  const save = useSavePageSettings();
+  const form = useForm<Values>({ resolver: zodResolver(schema), values: toValues(saved), resetOptions: { keepDirtyValues: true } });
+  const { register, setValue, formState } = form;
+  const values = { ...toValues(saved), ...useWatch({ control: form.control }) };
+  const e = formState.errors;
+  const serverErrors = save.error instanceof ApiError ? save.error.fields : undefined;
+  const slugChanged = values.slug !== saved.slug;
+
+  const submit = form.handleSubmit((v) =>
+    save.mutate(toSettings(v, saved.published), {
+      onSuccess: (s) => {
+        form.reset(toValues(s));
+        toast.success('Booking page saved');
+      },
+    }),
+  );
+
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeaderRow
-          title="Links"
-          description="Share a page, a service or one provider."
-          action={
-            <Button variant="outline" size="sm" disabled={create.isPending} onClick={() => create.mutate(undefined, { onSuccess: () => toast.success('One-time link created') })}>
-              <Plus />
-              One-time link
-            </Button>
-          }
-        />
-        <CardContent>
-          <QueryState query={query}>
-            {(links) => (
-              <div className="divide-y">
-                <AnimatePresence initial={false}>
-                  {links.map((l) => (
-                    <motion.div key={l.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="flex items-center gap-3 overflow-hidden py-2.5">
-                      <Link2 className="size-4 shrink-0 text-muted-foreground" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{l.name}</p>
-                        <p className="truncate font-mono text-xs text-muted-foreground">{l.url}</p>
-                      </div>
-                      <Badge variant="secondary">{l.kind}</Badge>
-                      <CopyButton text={`https://${l.url}`} label={`Copy ${l.name} link`} />
-                    </motion.div>
+    <>
+      <StatusCard saved={saved} dirty={formState.isDirty} />
+      <div className="grid gap-6 xl:grid-cols-[440px_1fr]">
+        <Card>
+          <CardHeaderRow title="Your page" />
+          <CardContent>
+            <form onSubmit={submit} noValidate className="space-y-5">
+              <Field
+                label="Address"
+                htmlFor="pg-slug"
+                error={e.slug?.message ?? serverErrors?.slug}
+                hint={slugChanged && saved.published ? 'Links you already shared will stop working.' : `${window.location.host}/book/${values.slug}`}
+              >
+                <Input id="pg-slug" autoCapitalize="none" spellCheck={false} aria-invalid={!!(e.slug ?? serverErrors?.slug)} {...register('slug')} />
+              </Field>
+              <Field label="Headline" htmlFor="pg-headline" error={e.headline?.message}>
+                <Input id="pg-headline" maxLength={160} placeholder="Book your visit" {...register('headline')} />
+              </Field>
+              <Field label="About your business" htmlFor="pg-about" error={e.about?.message}>
+                <Textarea id="pg-about" rows={4} maxLength={5000} {...register('about')} />
+              </Field>
+              <Field label="Accent colour">
+                <div className="flex gap-3">
+                  {BRAND_COLORS.map((c) => (
+                    <motion.button
+                      key={c}
+                      type="button"
+                      whileTap={{ scale: 0.85 }}
+                      onClick={() => setValue('accentColor', c, { shouldDirty: true })}
+                      aria-label={`Accent ${c}`}
+                      aria-pressed={values.accentColor === c}
+                      className="relative size-8 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                      style={{ background: c }}
+                    >
+                      {values.accentColor === c && <motion.span layoutId="accent-ring" transition={spring.snappy} className="absolute -inset-1 rounded-full border-2" style={{ borderColor: c }} />}
+                    </motion.button>
                   ))}
-                </AnimatePresence>
+                </div>
+              </Field>
+              <Field label="Title in search results" htmlFor="pg-seo" error={e.seoTitle?.message} hint={`${values.seoTitle.length}/70`}>
+                <Input id="pg-seo" maxLength={70} {...register('seoTitle')} />
+              </Field>
+              <Field label="Description in search results" htmlFor="pg-meta" error={e.seoDescription?.message} hint={`${values.seoDescription.length}/160`}>
+                <Textarea id="pg-meta" rows={2} maxLength={160} {...register('seoDescription')} />
+              </Field>
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" disabled={!formState.isDirty || save.isPending} onClick={() => (form.reset(toValues(saved)), save.reset())}>
+                  Discard
+                </Button>
+                <Button type="submit" disabled={!formState.isDirty || save.isPending}>
+                  {save.isPending && <Loader2 className="animate-spin" />}
+                  Save
+                </Button>
               </div>
-            )}
-          </QueryState>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeaderRow
-          title="Embed on your website"
-          description="Paste this before </body>. Works with WordPress, Webflow and Wix."
-          action={
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/book/aura-wellness" target="_blank">
-                <ExternalLink />
-                Open page
-              </Link>
-            </Button>
-          }
-        />
-        <CardContent>
-          <div className="flex items-start gap-2 rounded-lg bg-muted p-3">
-            <code className="flex-1 break-all font-mono text-xs">{embed}</code>
-            <CopyButton text={embed} label="Copy embed code" />
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+            </form>
+          </CardContent>
+        </Card>
+        <div className="h-fit min-w-0 xl:sticky xl:top-20">
+          <Preview values={values} />
+          <Links slug={saved.slug} />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -230,9 +264,8 @@ export default function BookingPagesPage() {
   const query = usePageSettings();
   return (
     <>
-      <PageHeader title="Booking pages" description="Design your public page and share links." />
-      <QueryState query={query}>{(s) => <Designer key={query.dataUpdatedAt} initial={s} />}</QueryState>
-      <Links />
+      <PageHeader title="Booking page" description="The page where your customers book for themselves." />
+      <QueryState query={query}>{(s) => <Designer saved={s} />}</QueryState>
     </>
   );
 }

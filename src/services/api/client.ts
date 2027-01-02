@@ -70,14 +70,15 @@ api.interceptors.response.use(
 
     const body = error.response?.data;
     const message = body?.message ?? (status === 0 ? 'Could not reach the server. Check your connection.' : 'Something went wrong. Please try again.');
-    if (status === 401) useSessionStore.getState().clear();
+    // A wrong password or a customer's old link also answers 401, but nobody is signed out by that
+    if (status === 401 && (body?.code ?? 'unauthenticated') === 'unauthenticated') useSessionStore.getState().clear();
     const fields = body?.errors ? Object.fromEntries(Object.entries(body.errors).map(([name, messages]) => [name, messages[0]])) : body?.fields;
     return Promise.reject(new ApiError(message, status, fields, body?.code));
   },
 );
 
 /** Unwraps `response.data` so services can `return get<T>(...)`. */
-export const get = <T>(url: string, params?: object) => api.get<T>(url, { params }).then((r) => r.data);
+export const get = <T>(url: string, params?: object, headers?: Record<string, string>) => api.get<T>(url, { params, headers }).then((r) => r.data);
 export const post = <T>(url: string, body?: unknown, headers?: Record<string, string>) => api.post<T>(url, body, { headers }).then((r) => r.data);
 export const put = <T>(url: string, body?: unknown) => api.put<T>(url, body).then((r) => r.data);
 export const patch = <T>(url: string, body?: unknown) => api.patch<T>(url, body).then((r) => r.data);

@@ -1,13 +1,10 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { toast } from 'sonner';
-import { Calendar, CalendarPlus, Clock, CreditCard, Download, User } from 'lucide-react';
+import { Hourglass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { AppIcon } from '@/components/icons';
-import { money } from '@/lib/format';
 import { ease, fadeUp, spring, stagger } from '@/design-system/motion';
-import { downloadIcs, fmtDate, fmtTime, googleCalendarUrl } from '../time';
-import { dueNow, endOf, isFree, type WizardState } from '../wizard';
+import type { WizardState } from '../wizard';
+import { AddToCalendar, BookingFacts } from './booking-facts';
 
 /** Animated check with a burst of dots: replaces a confetti library with ~30 lines of motion. */
 function SuccessMark() {
@@ -33,59 +30,36 @@ function SuccessMark() {
 }
 
 export function DoneStep({ state }: { state: WizardState }) {
-  const { service, slot, confirmation, details } = state;
-  if (!service || !slot || !confirmation) return null;
-  const start = new Date(slot);
-  const end = endOf(state)!;
-  const location = service.mode === 'online' ? 'Google Meet' : 'Aura Wellness Studio, 221 Harbor St';
-  const rows = [
-    { icon: <AppIcon name={service.icon} className="size-4 text-muted-foreground" />, text: <span className="font-medium">{service.name}</span> },
-    { icon: <User className="size-4 text-muted-foreground" />, text: confirmation.autoAssigned ? `${confirmation.providerName} (assigned automatically)` : confirmation.providerName },
-    { icon: <Calendar className="size-4 text-muted-foreground" />, text: fmtDate(slot, state.tz) },
-    { icon: <Clock className="size-4 text-muted-foreground" />, text: `${fmtTime(start, state)} – ${fmtTime(end, state)}` },
-    { icon: <CreditCard className="size-4 text-muted-foreground" />, text: isFree(state) ? 'No payment needed' : `${money(dueNow(state))} paid with ${state.gateway}` },
-  ];
-
+  const { booking, details } = state;
+  if (!booking) return null;
+  const pending = booking.status === 'pending';
   return (
-    <motion.div variants={stagger(0.08, 0.3)} initial="hidden" animate="show" className="py-8 text-center">
-      <SuccessMark />
+    <motion.div variants={stagger(0.08, 0.2)} initial="hidden" animate="show" className="py-6 text-center">
+      {pending ? (
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-warning/10 text-warning">
+          <Hourglass className="size-7" />
+        </span>
+      ) : (
+        <SuccessMark />
+      )}
       <motion.h2 variants={fadeUp} className="mt-5 text-2xl font-bold tracking-tight">
-        You're booked!
+        {pending ? 'Request sent' : "You're booked!"}
       </motion.h2>
-      <motion.p variants={fadeUp} className="mt-2 text-sm text-muted-foreground">
-        A confirmation has been sent to <b className="text-foreground">{details?.email}</b>
+      <motion.p variants={fadeUp} className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+        {pending && `${booking.businessName} still has to approve it. The time is kept for you meanwhile. `}
+        We're emailing the details and your private link to <b className="break-all text-foreground">{details?.email}</b>. Check your spam folder too.
       </motion.p>
-      <motion.div variants={fadeUp} className="mx-auto mt-6 max-w-md divide-y rounded-lg border text-left text-sm">
-        {rows.map((r, i) => (
-          <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.06 }} className="flex items-center gap-3 px-4 py-3">
-            {r.icon}
-            {r.text}
-          </motion.div>
-        ))}
+      <motion.div variants={fadeUp} className="mx-auto mt-6 max-w-md">
+        <BookingFacts booking={booking} clock={state} />
       </motion.div>
       <motion.div variants={fadeUp} className="mt-6 flex flex-wrap justify-center gap-2">
-        <Button variant="outline" asChild>
-          <a href={googleCalendarUrl(service.name, start, end, location)} target="_blank" rel="noreferrer">
-            <CalendarPlus />
-            Google Calendar
-          </a>
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => {
-            downloadIcs(service.name, start, end, location);
-            toast.info('Downloaded .ics file');
-          }}
-        >
-          <Download />
-          Outlook / Apple
-        </Button>
+        {!pending && <AddToCalendar booking={booking} />}
         <Button asChild>
-          <Link to="/portal">Manage booking</Link>
+          <Link to={{ pathname: '/manage', hash: booking.manageToken }}>View, change or cancel</Link>
         </Button>
       </motion.div>
       <motion.p variants={fadeUp} className="mt-6 text-xs text-muted-foreground">
-        Booking reference <span className="font-mono text-foreground">{confirmation.reference}</span> · Free cancellation up to 24 hours before
+        Booking reference <span className="font-mono text-foreground">{booking.reference}</span>
       </motion.p>
     </motion.div>
   );

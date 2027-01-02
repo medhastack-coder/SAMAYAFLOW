@@ -19,6 +19,7 @@ import type {
   Workspace,
 } from '@/types/domain';
 import type { AvailabilityDto } from '@/features/availability/api';
+import type { PageSettings } from '@/features/booking-pages/api';
 import type { BookingEvent } from '@/features/bookings/api';
 import type { Location, ServiceInput } from '@/features/services/api';
 import type { Person } from '@/features/team/api';
@@ -239,23 +240,14 @@ export const intakeForm: FormField[] = [
   { id: 'f7', label: 'I agree to the cancellation policy', type: 'consent', required: true },
 ];
 
-export const bookingLinks = [
-  { id: 'l1', name: 'Main booking page', url: 'book.aurawellness.com', kind: 'Public' },
-  { id: 'l2', name: 'Deep Tissue Massage', url: 'book.aurawellness.com/deep-tissue', kind: 'Service' },
-  { id: 'l3', name: 'Book with Maya Chen', url: 'book.aurawellness.com/maya', kind: 'Employee' },
-];
-
-export const pageSettings = {
-  accent: '#171717',
-  layout: 'Classic',
+export const pageSettings: PageSettings = {
+  slug: 'aura-wellness',
+  published: true,
   headline: 'Book your moment of calm',
+  about: 'A calm studio for restorative massage, physiotherapy, yoga and skincare, run by certified practitioners since 2016.',
+  accentColor: '#171717',
   seoTitle: 'Aura Wellness Studio | Massage & Physio in SF',
-  metaDescription: 'Book massage, physiotherapy, yoga and facials online in San Francisco.',
-  showReviews: true,
-  showGallery: true,
-  showFaqs: false,
-  removeBranding: true,
-  customDomain: 'book.aurawellness.com',
+  seoDescription: 'Book massage, physiotherapy, yoga and facials online in San Francisco.',
 };
 
 export const apiKeys = [

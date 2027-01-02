@@ -4,29 +4,42 @@ export interface ClockPrefs {
   hour12: boolean;
 }
 
-export const fmtTime = (iso: string | Date, p: ClockPrefs) =>
-  new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: p.hour12, timeZone: p.tz });
+export const fmtTime = (iso: string, p: ClockPrefs) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: p.hour12, timeZone: p.tz });
 
-export const fmtDate = (iso: string | Date, tz: string, opts: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' }) =>
-  new Date(iso).toLocaleDateString([], { ...opts, timeZone: tz });
+export const fmtDate = (iso: string, tz: string, opts: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' }) => new Date(iso).toLocaleDateString([], { ...opts, timeZone: tz });
 
 export const hourIn = (iso: string, tz: string) => Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).format(new Date(iso)));
 
-const icsDate = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+/** The calendar date of an instant in a zone, as YYYY-MM-DD */
+export const dateKeyIn = (at: string | number, tz: string) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz }).format(new Date(at));
+
+export const zoneLabel = (tz: string) => tz.replace(/_/g, ' ');
+
+const icsDate = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsText = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
+
+export interface CalendarEvent {
+  title: string;
+  startAt: string;
+  endAt: string;
+  location: string;
+  /** Stays the same for one booking, so importing it again replaces the old entry */
+  id: string;
+}
 
 /** Downloads an .ics file that Outlook and Apple Calendar can import. */
-export function downloadIcs(title: string, start: Date, end: Date, location: string) {
+export function downloadIcs(e: CalendarEvent) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Slotra//Booking//EN',
     'BEGIN:VEVENT',
-    `UID:${crypto.randomUUID()}@slotra.app`,
-    `DTSTAMP:${icsDate(new Date())}`,
-    `DTSTART:${icsDate(start)}`,
-    `DTEND:${icsDate(end)}`,
-    `SUMMARY:${title}`,
-    `LOCATION:${location}`,
+    `UID:${e.id}@slotra.app`,
+    `DTSTAMP:${icsDate(new Date().toISOString())}`,
+    `DTSTART:${icsDate(e.startAt)}`,
+    `DTEND:${icsDate(e.endAt)}`,
+    `SUMMARY:${icsText(e.title)}`,
+    `LOCATION:${icsText(e.location)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -38,5 +51,5 @@ export function downloadIcs(title: string, start: Date, end: Date, location: str
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const googleCalendarUrl = (title: string, start: Date, end: Date, location: string) =>
-  `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${icsDate(start)}/${icsDate(end)}&location=${encodeURIComponent(location)}`;
+export const googleCalendarUrl = (e: CalendarEvent) =>
+  `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title)}&dates=${icsDate(e.startAt)}/${icsDate(e.endAt)}&location=${encodeURIComponent(e.location)}`;

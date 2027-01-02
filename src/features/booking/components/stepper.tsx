@@ -7,7 +7,7 @@ import { STEPS } from '../wizard';
 
 export const Stepper = forwardRef<HTMLDivElement, { step: number }>(function Stepper({ step }, ref) {
   return (
-    <div ref={ref} className="flex scroll-mt-4 items-center gap-2" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}>
+    <div ref={ref} className="flex scroll-mt-20 items-center gap-2" aria-label={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}>
       {STEPS.map((label, i) => {
         const done = i < step;
         const current = i === step;
