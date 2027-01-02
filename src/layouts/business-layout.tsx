@@ -10,6 +10,7 @@ import { usePendingCount } from '@/features/bookings/hooks';
 import { CustomerSheet } from '@/features/customers/components/customer-sheet';
 import { NotificationsMenu } from '@/features/notifications/notifications-menu';
 import { ServiceDialog } from '@/features/services/components/service-dialog';
+import { ConfirmEmailReminder } from '@/features/auth/components/confirm-email-reminder';
 import { TwoFactorReminder } from '@/features/account/components/two-factor-reminder';
 import { useSession } from '@/features/auth/hooks';
 import { useModHotkey } from '@/hooks/use-hotkey';
@@ -57,7 +58,12 @@ export default function BusinessLayout() {
     <AppShell
       modules={modules}
       badges={{ pendingBookings: pending }}
-      notice={<TwoFactorReminder />}
+      notice={
+        <>
+          <ConfirmEmailReminder />
+          <TwoFactorReminder />
+        </>
+      }
       sidebarHeader={<WorkspaceSwitcher />}
       sidebarFooter={
         <>

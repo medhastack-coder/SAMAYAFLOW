@@ -89,7 +89,7 @@ route('GET', '/me', (req): MeResponse => {
   if (!workspace) throw new HttpError(404, 'We could not find that.');
   return {
     data: {
-      user: { ...USERS[role], twoFactorEnabled: twoFactorOn, twoFactorRequiredBy: null },
+      user: { ...USERS[role], emailVerified: true, twoFactorEnabled: twoFactorOn, twoFactorRequiredBy: null },
       workspace,
       workspaces,
       roles: role === 'superadmin' ? [] : [role],

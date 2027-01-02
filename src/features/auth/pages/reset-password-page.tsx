@@ -1,22 +1,29 @@
 import { useEffect } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle, MailX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { ApiError } from '@/services/api/client';
 import { authApi } from '../api';
 import { newPasswordSchema, type NewPasswordValues } from '../schemas';
 import { showServerErrors } from '../form-errors';
+import { useLinkHash } from '../hooks';
 import { AuthHeading } from '../components/auth-heading';
 import { PasswordInput, PasswordMeter } from '../components/password-input';
 
 /** Opened from the link in the reset email: /reset-password#email=…&token=… */
 export default function ResetPasswordPage() {
+  const hash = useLinkHash();
+  return <ResetForm key={hash} hash={hash} />;
+}
+
+function ResetForm({ hash }: { hash: string }) {
   const navigate = useNavigate();
-  const link = new URLSearchParams(useLocation().hash.slice(1));
+  const link = new URLSearchParams(hash.slice(1));
   const email = link.get('email');
   const token = link.get('token');
   const { register, handleSubmit, control, setError, formState } = useForm<NewPasswordValues>({ resolver: zodResolver(newPasswordSchema), defaultValues: { password: '' } });
@@ -27,7 +34,9 @@ export default function ResetPasswordPage() {
       toast.success('Password changed. Sign in with your new password.');
       navigate('/login', { replace: true });
     },
-    onError: (err) => showServerErrors(err, ['password'], setError),
+    onError: (err) => {
+      if (!(err instanceof ApiError && err.fields?.token)) showServerErrors(err, ['password'], setError);
+    },
   });
 
   useEffect(() => {
@@ -35,6 +44,21 @@ export default function ResetPasswordPage() {
   }, []);
 
   if (!email || !token) return <Navigate to="/forgot-password" replace />;
+
+  const linkError = reset.error instanceof ApiError ? reset.error.fields?.token : undefined;
+  if (linkError) {
+    return (
+      <section className="text-center">
+        <AuthHeading icon={MailX} title="This link did not work" subtitle={linkError} />
+        <p className="mt-4 text-sm text-muted-foreground">If you asked more than once, use the newest email.</p>
+        <Button className="mt-6 w-full" asChild>
+          <Link to="/forgot-password" state={{ email }}>
+            Get a new link
+          </Link>
+        </Button>
+      </section>
+    );
+  }
 
   return (
     <section>

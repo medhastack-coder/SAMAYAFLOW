@@ -182,6 +182,7 @@ export interface Session {
     id: string;
     name: string;
     email: string;
+    emailVerified: boolean;
     twoFactorEnabled: boolean;
     /** Set while an owner still has to turn two-factor on */
     twoFactorRequiredBy: string | null;

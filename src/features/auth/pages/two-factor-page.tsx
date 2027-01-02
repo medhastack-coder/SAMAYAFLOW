@@ -8,14 +8,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { authApi } from '../api';
+import { ApiError } from '@/services/api/client';
 import { afterSignIn, useStartSession } from '../hooks';
 import { AuthHeading } from '../components/auth-heading';
 
 const LENGTH = 6;
 
 export default function TwoFactorPage() {
-  const { state } = useLocation() as { state: { twoFactor?: boolean } | null };
-  const [params] = useSearchParams();
+  // Read once: it is gone as soon as the page starts to leave
+  const [{ state }] = useState(useLocation() as { state: { twoFactor?: boolean } | null });
+  const next = useSearchParams()[0].get('next');
   const navigate = useNavigate();
   const startSession = useStartSession();
   const [useRecovery, setUseRecovery] = useState(false);
@@ -29,10 +31,15 @@ export default function TwoFactorPage() {
     onSuccess: async () => {
       const home = await startSession();
       toast.success('Signed in successfully');
-      navigate(afterSignIn(home, params.get('next')), { replace: true });
+      navigate(afterSignIn(home, next), { replace: true });
     },
     onError: (err) => {
       toast.error(err.message);
+      // Too long or too many tries: the password step has to be done again
+      if (err instanceof ApiError && err.code === 'unauthenticated') {
+        navigate(`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`, { replace: true });
+        return;
+      }
       shake.start({ x: [0, -10, 10, -6, 6, 0], transition: { duration: 0.4 } });
       setDigits(Array(LENGTH).fill(''));
       refs.current[0]?.focus();

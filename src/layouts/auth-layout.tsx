@@ -65,7 +65,7 @@ export default function AuthLayout() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       <BrandPanel />
-      <main className="relative flex items-center justify-center p-6 sm:p-10">
+      <main className="relative flex min-w-0 items-center justify-center p-6 sm:p-10">
         <div className="absolute right-4 top-4 flex items-center gap-1">
           <ThemeToggle />
           <Button variant="ghost" asChild>

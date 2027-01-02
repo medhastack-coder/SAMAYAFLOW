@@ -1,10 +1,22 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { ApiError } from '@/services/api/client';
 import type { Role, Session } from '@/types/domain';
 import { useSessionStore } from '@/stores/session-store';
 import { authApi, type WorkspaceInput } from './api';
+
+/**
+ * The secret part of an email link. It is kept after leaving the page, because the page
+ * stays on screen while it animates out and the address has already changed by then.
+ */
+export function useLinkHash() {
+  const { hash } = useLocation();
+  const [opened, setOpened] = useState(hash);
+  if (hash && hash !== opened) setOpened(hash);
+  return hash || opened;
+}
 
 export const sessionKey = ['session'] as const;
 
@@ -51,7 +63,17 @@ export const needsWorkspace = (session: Session) => !session.workspace && sessio
 export const twoFactorOverdue = (session: Session) => !!session.user.twoFactorRequiredBy && new Date(session.user.twoFactorRequiredBy) <= new Date();
 
 /** These come before any page the user was on their way to */
-export const afterSignIn = (home: string, next: string | null) => (home === '/welcome' || home === '/invite' ? home : (next ?? home));
+export const afterSignIn = (home: string, next: string | null) => {
+  // Only paths inside this app. "//other.site" is another website.
+  const wanted = next && /^\/(?![/\\])/.test(next) ? next : home;
+  return home === '/welcome' || home === '/invite' ? home : wanted;
+};
+
+/** Where a signed-in person starts */
+export function startPath(session: Session) {
+  if (useSessionStore.getState().inviteToken) return '/invite';
+  return needsWorkspace(session) ? '/welcome' : homePathFor(session.role);
+}
 
 /** Call once the server has set the sign-in cookie. Loads the session and returns the right portal path. */
 export function useStartSession() {
@@ -60,8 +82,7 @@ export function useStartSession() {
   return async () => {
     const session = await openSession(qc, null);
     setSignedIn(true);
-    if (useSessionStore.getState().inviteToken) return '/invite';
-    return needsWorkspace(session) ? '/welcome' : homePathFor(session.role);
+    return startPath(session);
   };
 }
 

@@ -14,6 +14,7 @@ import { useCreateWorkspace } from '../hooks';
 import { workspaceSchema, type WorkspaceValues } from '../schemas';
 import { showServerErrors } from '../form-errors';
 import { AuthHeading } from '../components/auth-heading';
+import { ConfirmEmailReminder } from '../components/confirm-email-reminder';
 import { SignUpSteps } from '../components/sign-up-steps';
 
 const INDUSTRIES = [
@@ -58,6 +59,7 @@ export default function CreateWorkspacePage() {
   return (
     <section>
       <SignUpSteps current="workspace" />
+      <ConfirmEmailReminder />
       <form onSubmit={handleSubmit(submit)} className="grid gap-4" noValidate>
         <AuthHeading title="Set up your workspace" subtitle="You can change this later in Settings." />
         <Field label="Business name" htmlFor="w-name" error={e.name?.message}>
